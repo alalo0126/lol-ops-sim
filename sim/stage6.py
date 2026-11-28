@@ -428,7 +428,8 @@ def sim_window(g, team, t0, t1, cs0):
             kills_for += e["victim"] != j.pid
     elite = sum(1 for e in g.events if t0 < e["t"] <= t1 and e["type"] == "objective" and e["team"] == team
                 and (e["pid"] == j.pid or nodes[j.node]["kind"] == "epic"))
-    recalled = not died and any(t0 < e["t"] <= t1 and e["type"] == "recall" and e["pid"] == j.pid for e in g.events)
+    # 실제 쪽 recalled는 '살아서 상점 구매'(부활 뒤 구매 포함, 실제 귀환 범주의 20%)라 시뮬도 귀환 시작 또는 상점 구매로 센다
+    recalled = not died and any(t0 < e["t"] <= t1 and e["type"] in ("recall", "shop") and e["pid"] == j.pid for e in g.events)
     end = None if not j.alive(g.t) else (nodes[j.node]["x"], nodes[j.node]["y"])
     return {"end_xy": end, "cs_gain": j.jungle_cs - cs0, "elite": elite, "fights": fights, "recalled": recalled,
             "obj_live": None, "scuttle_near": j.node in ("river_top_scuttle", "river_bot_scuttle"),
