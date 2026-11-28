@@ -701,8 +701,28 @@ class Game:
                 m.task["until"] = m.busy_until
         for victim, killer, assists in res.deaths:
             self.kill(killer, victim, assists)
+        self._pit_fight(sides[100] + sides[200], res.winner)
         self.events.append({"t": self.t, "type": "skirmish", "node": j1.node, "winner": res.winner,
                             "sizes": [len(sides[100]), len(sides[200])], "deaths": len(res.deaths)})
+
+    def _pit_fight(self, fighters, winner):
+        """오브젝트를 치던 중 그 둥지에서 난 교전: 진 팀 정글러는 오브젝트를 놓치고, 이긴 팀 정글러가 살아서 교전에 있었으면 가져간다.
+        (2026-11-29 전에는 교전에서 져도 정글러가 살아 있으면 그대로 처치했음. 실제 1,000판은 팀 골드가 앞서야 용을 침: sim/dragon_timing.py)"""
+        if not self.p["objective"].get("fight_decides", False):
+            return
+        for c in self.champs:
+            if c.role != "JUNGLE" or c.team == winner or not c.task or c.task.get("kind") != "objective" or not c.task.get("started"):
+                continue
+            name = c.task["name"]
+            ob = self.objectives[name]
+            if not ob["alive"] or not any(f.node == ob["node"] for f in fighters):
+                continue
+            c.task = None
+            c.busy_until = self.t
+            wj = next((j for j in fighters if j.team == winner and j.role == "JUNGLE" and j.alive(self.t)), None)
+            if wj is not None:
+                self.events.append({"t": self.t, "type": "objective_flip", "name": name, "team": winner})
+                self.finish_objective(wj, name, [f for f in fighters if f.team == winner and f is not wj and f.alive(self.t)])
 
     def _group_fight(self):
         """여러 명이 모인 교전: 양 팀 합쳐 min_size명 이상이 radius 안(노드 좌표)에 모이면 초당 rate로 교전.
@@ -745,6 +765,7 @@ class Game:
                     m.task["until"] = m.busy_until
             for victim, killer, assists in res.deaths:
                 self.kill(killer, victim, assists)
+            self._pit_fight(near, res.winner)
             self.events.append({"t": self.t, "type": "group_fight", "node": seed.node, "winner": res.winner,
                                 "sizes": [len(sides[100]), len(sides[200])], "deaths": len(res.deaths)})
 
