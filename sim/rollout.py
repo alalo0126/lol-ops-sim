@@ -39,8 +39,9 @@ def jungler_stats(g, team):
     }
 
 
-def play(seed, agent_team, policy_fn=None, greedy=False, rules=None):
-    """policy_fn=None이면 규칙 봇끼리(기준선). 돌려주는 것: 최종 Φ(그 팀 20분 예측 승률), 기록, 통계."""
+def play(seed, agent_team, policy_fn=None, greedy=False, rules=None, opp_fn=None):
+    """policy_fn=None이면 규칙 봇끼리(기준선). opp_fn이 있으면 상대 팀 정글러도 그 정책(자기 대전, 상대 기록은 버림).
+    돌려주는 것: 최종 Φ(그 팀 20분 예측 승률), 기록, 통계."""
     wp = winprob()
     holder = {}
     override = None
@@ -49,6 +50,8 @@ def play(seed, agent_team, policy_fn=None, greedy=False, rules=None):
             holder["bot"] = AgentJungler(g, c, policy_fn, wp)
             return holder["bot"]
         override = {agent_team: make}
+    if opp_fn is not None:
+        override = (override or {}) | {300 - agent_team: lambda g, c: AgentJungler(g, c, opp_fn, wp)}
     g = Game(seed=seed, jungler_override=override, rules=rules).run()
     out = {"seed": seed, "team": agent_team}
     if "bot" in holder:
