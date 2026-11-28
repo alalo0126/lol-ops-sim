@@ -1,0 +1,252 @@
+{
+ "_doc": "후반 확장 3단계 실제 목표: 전체 길이 1,000판(data/stage6_full.json.gz) → sim/targets_late.json.",
+ "_source": "data/stage6_full.json.gz (1단계 1,000판, 16.20)",
+ "game_minutes": {
+  "n": 1000,
+  "median": 24.533,
+  "p25": 19.375,
+  "p75": 28.883,
+  "p10": 15.417,
+  "p90": 32.512
+ },
+ "game_over_35": {
+  "n": 1000,
+  "rate": 0.04,
+  "ci": [
+   0.028,
+   0.052
+  ]
+ },
+ "game_end_by_20": {
+  "n": 1000,
+  "rate": 0.265,
+  "ci": [
+   0.238,
+   0.292
+  ]
+ },
+ "first_baron_min": {
+  "n": 626,
+  "median": 22.049,
+  "p25": 21.034,
+  "p75": 23.785,
+  "p10": 20.529,
+  "p90": 25.356
+ },
+ "games_with_baron": {
+  "n": 1000,
+  "rate": 0.626,
+  "ci": [
+   0.596,
+   0.656
+  ]
+ },
+ "barons_per_game": {
+  "n": 1000,
+  "median": 1.0,
+  "p25": 0.0,
+  "p75": 1.0,
+  "p10": 0.0,
+  "p90": 2.0
+ },
+ "baron_structures_3min_taker": {
+  "n": 799,
+  "median": 2,
+  "p25": 1.0,
+  "p75": 4.0,
+  "p10": 0.0,
+  "p90": 6.0
+ },
+ "baron_structures_3min_other": {
+  "n": 799,
+  "median": 0,
+  "p25": 0.0,
+  "p75": 1.0,
+  "p10": 0.0,
+  "p90": 2.0
+ },
+ "baron_taker_wins": {
+  "n": 799,
+  "rate": 0.798,
+  "ci": [
+   0.771,
+   0.826
+  ]
+ },
+ "baron_by_gold_behind_team_wins": {
+  "n": 158,
+  "rate": 0.595,
+  "ci": [
+   0.518,
+   0.671
+  ]
+ },
+ "soul_min": {
+  "n": 123,
+  "median": 26.298,
+  "p25": 23.91,
+  "p75": 28.504,
+  "p10": 22.708,
+  "p90": 30.218
+ },
+ "games_with_soul": {
+  "n": 1000,
+  "rate": 0.123,
+  "ci": [
+   0.103,
+   0.143
+  ]
+ },
+ "soul_team_wins": {
+  "n": 123,
+  "rate": 0.878,
+  "ci": [
+   0.82,
+   0.936
+  ]
+ },
+ "elder_per_game": {
+  "total": 14,
+  "games": 13
+ },
+ "elder_taker_wins": {
+  "n": 14,
+  "rate": 0.857,
+  "ci": [
+   0.674,
+   1
+  ]
+ },
+ "comeback_by_gold20": {
+  "0-2k": {
+   "behind_wins": {
+    "n": 210,
+    "rate": 0.386,
+    "ci": [
+     0.32,
+     0.452
+    ]
+   },
+   "behind_took_first_baron": {
+    "n": 210,
+    "rate": 0.352,
+    "ci": [
+     0.288,
+     0.417
+    ]
+   },
+   "behind_wins_if_first_baron": {
+    "n": 74,
+    "rate": 0.689,
+    "ci": [
+     0.584,
+     0.795
+    ]
+   }
+  },
+  "2-4k": {
+   "behind_wins": {
+    "n": 157,
+    "rate": 0.268,
+    "ci": [
+     0.198,
+     0.337
+    ]
+   },
+   "behind_took_first_baron": {
+    "n": 157,
+    "rate": 0.28,
+    "ci": [
+     0.21,
+     0.351
+    ]
+   },
+   "behind_wins_if_first_baron": {
+    "n": 44,
+    "rate": 0.477,
+    "ci": [
+     0.33,
+     0.625
+    ]
+   }
+  },
+  "4-6k": {
+   "behind_wins": {
+    "n": 157,
+    "rate": 0.102,
+    "ci": [
+     0.055,
+     0.149
+    ]
+   },
+   "behind_took_first_baron": {
+    "n": 157,
+    "rate": 0.166,
+    "ci": [
+     0.107,
+     0.224
+    ]
+   },
+   "behind_wins_if_first_baron": {
+    "n": 26,
+    "rate": 0.577,
+    "ci": [
+     0.387,
+     0.767
+    ]
+   }
+  },
+  "6-8k": {
+   "behind_wins": {
+    "n": 123,
+    "rate": 0.106,
+    "ci": [
+     0.051,
+     0.16
+    ]
+   },
+   "behind_took_first_baron": {
+    "n": 123,
+    "rate": 0.081,
+    "ci": [
+     0.033,
+     0.13
+    ]
+   },
+   "behind_wins_if_first_baron": {
+    "n": 10,
+    "rate": 0.7,
+    "ci": [
+     0.416,
+     0.984
+    ]
+   }
+  },
+  "8k+": {
+   "behind_wins": {
+    "n": 122,
+    "rate": 0.008,
+    "ci": [
+     0,
+     0.024
+    ]
+   },
+   "behind_took_first_baron": {
+    "n": 122,
+    "rate": 0.033,
+    "ci": [
+     0.001,
+     0.064
+    ]
+   },
+   "behind_wins_if_first_baron": {
+    "n": 4,
+    "rate": 0.0,
+    "ci": [
+     0,
+     0.0
+    ]
+   }
+  }
+ }
+}
