@@ -86,7 +86,7 @@ def resolve_gank(inp: GankInput, now, rng, p):
     res = GankResult(success=rng.random() < prob, duration_s=p["duration_s"], prob=prob)
     lo, hi = p["hp_cost"]
     for c in inp.attackers + inp.defenders:
-        res.hp_after[c.pid] = max(0.05, c.hp - rng.uniform(lo, hi))
+        res.hp_after[c.pid] = max(0.05, c.hp - rng.uniform(lo, hi) * (p.get("jungler_hp_mult", 1.0) if c.role == "JUNGLE" else 1.0))
     t = inp.target
     if t.flash_ready(now):
         res.flash_used.append(t)
@@ -138,7 +138,7 @@ def resolve_skirmish(sides, now, rng, p):
     res = SkirmishResult(winner=(ta if win is a else tb), duration_s=p["duration_s"], prob=prob)
     lo, hi = p["hp_cost"]
     for m in a + b:
-        res.hp_after[m.pid] = max(0.05, m.hp - rng.uniform(lo, hi))
+        res.hp_after[m.pid] = max(0.05, m.hp - rng.uniform(lo, hi) * (p.get("jungler_hp_mult", 1.0) if m.role == "JUNGLE" else 1.0))
 
     def take(victims, killers):
         v = min(victims, key=lambda m: res.hp_after[m.pid])
@@ -171,7 +171,7 @@ def resolve_group(sides, now, rng, p):
     res = SkirmishResult(winner=(ta if win is a else tb), duration_s=p["duration_s"], prob=prob)
     lo, hi = p["hp_cost"]
     for m in a + b:
-        res.hp_after[m.pid] = max(0.05, m.hp - rng.uniform(lo, hi))
+        res.hp_after[m.pid] = max(0.05, m.hp - rng.uniform(lo, hi) * (p.get("jungler_hp_mult", 1.0) if m.role == "JUNGLE" else 1.0))
     dead_l = [m for m in lose if rng.random() < p["lose_death"]]
     dead_w = [m for m in win if rng.random() < p["win_death"]]
     if len(dead_w) >= len(win):

@@ -325,6 +325,8 @@ class JunglerBot:
                 g.move_to(h, ob["node"])
             # 적도 오브젝트를 보고 모인다(리플레이 10~20분 3명 이상 관여 킬 판당 11번, sim/game.py _group_fight가 교전)
             seen_by_enemy = ob["node"] in g.vision(300 - c.team)   # 적 팀이 둥지를 볼 때만 모인다(맵핵 금지)
+            # 둥지가 안 보여도 정글러가 안 보이는 것·라인 우선권·소리로 알아채는 경우(sim/objective_risk.py로 맞춤)
+            seen_by_enemy = seen_by_enemy or g.rng.random() < pr.get("unseen_notice_prob", {}).get(task["name"], 0.0)
             for a in g.champs:
                 if seen_by_enemy and a.team != c.team and free(a) and g.map.travel_s(a.node, ob["node"], a.ms) <= pr["travel_s"] \
                         and g.rng.random() < pr["respond_prob"][late]:

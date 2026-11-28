@@ -17,9 +17,9 @@
     "dps_per_1000_item_gold": {"value": 0.34, "level": "kk_measured", "note": "kk 실측: 6레벨 + 템 1,200~1,300G(온기가 필요한 자의 도끼, 곡궁·단검·롱소드 조합, 단검 5개 등)로 칼날부리 10~12초, 대부분 11초. 템 종류보다 골드 총액이 중요해 골드 비례로 둠"},
     "aoe_small_unit_factor": {"value": 0.45, "level": "unverified", "note": "작은 몬스터 체력은 광역 피해로 이만큼만 따로 깎는다고 봄"},
     "clear_speed_sigma": {"value": 0.08, "level": "unverified", "note": "경기마다 챔피언 차이를 로그정규 잡음으로 넣음"},
-    "hp_loss_per_clear_s": {"value": 0.009, "level": "unverified", "note": "캠프 처치 중 초당 잃는 체력 비율(펫 피해 감소 반영 후)"},
-    "hp_regen_per_s": {"value": 0.002, "level": "unverified"},
-    "kill_heal": {"value": 0.05, "level": "unverified", "note": "큰 몬스터 처치 시 펫 회복"},
+    "hp_loss_per_clear_s": {"value": 0.003, "level": "calibrated", "note": "캠프 처치 중 초당 잃는 체력 비율(펫 피해 감소 반영 후). 이전 0.009(미검증). 2026-11-29 1,000판 정글러 1분 프레임 체력(3~17분, 구매·사망·기지 제외) 분류별 평균 변화에 맞춤: 교전+캠프2↑ 실제 −0.082/시뮬 −0.080, 교전만 −0.219/−0.189, 조용+캠프 +0.025/+0.021, 조용·캠프 없음 −0.078/−0.026. 정글러 체력 중앙 실제 0.95, 시뮬 전 0.71 → 0.93(0.4 미만 실제 6%, 시뮬 1%: 아래 꼬리 부족). sim/jungler_hp_check.py"},
+    "hp_regen_per_s": {"value": 0.003, "level": "calibrated", "note": "이전 0.002(미검증). jungler.hp_loss_per_clear_s 참고"},
+    "kill_heal": {"value": 0.06, "level": "calibrated", "note": "큰 몬스터 처치 시 펫 회복. 이전 0.05(미검증). jungler.hp_loss_per_clear_s 참고"},
     "recall_hp": {"value": 0.3, "level": "unverified"},
     "recall_gold": {"value": 1300, "level": "unverified", "note": "쓸 수 있는 골드가 이 이상이고 근처에 살아 있는 캠프가 없으면 귀환"},
     "gank_hp_threshold": {"value": 1.01, "level": "calibrated", "note": "적 라이너 체력이 이 미만이면 갱 후보. 6단계 이후 라이너 체력을 실제 분포(중앙 0.93)에 맞추자 0.5로는 갱이 거의 없어 체력 조건을 없앰(10분 KDA 보정)"},
@@ -144,7 +144,8 @@
     "alert_seen": {"value": 1.0, "level": "unverified", "note": "직전 갱 직후 그 라인 라이너의 '진입을 미리 봤을 확률' 하한. alert_window_s 동안 0으로 줄어듦. 6단계 이후 재학습에서 학습 정글러가 미드만 경기당 26번(성공 95%, 발각 1%) 갱하던 악용 대응. 실제 라이너는 갱을 당하면 와드·포탑 근처 플레이로 경계함"},
     "alert_window_s": {"value": 120, "level": "unverified"},
     "duration_s": {"value": 10, "level": "unverified"},
-    "hp_cost": {"value": [0.15, 0.4], "level": "unverified"}
+    "hp_cost": {"value": [0.15, 0.4], "level": "unverified"},
+    "jungler_hp_mult": {"value": 0.5, "level": "calibrated", "note": "정글러가 갱에서 잃는 체력은 hp_cost × 이 값. jungler.hp_loss_per_clear_s 참고"}
   },
   "group_fight": {"value": {"after_s": 300, "radius": 2000, "min_size": 3, "rate_per_s": [0.01, 0.03], "cooldown_s": 30, "join_travel_s": 20, "join_prob": 0.6,
                              "resolve": {"lose_death": 0.45, "win_death": 0.12}},
@@ -161,7 +162,8 @@
     "second_death": {"value": 0.25, "level": "unverified"},
     "trade_death": {"value": 0.2, "level": "unverified"},
     "duration_s": {"value": 8, "level": "unverified"},
-    "hp_cost": {"value": [0.2, 0.5], "level": "unverified"}
+    "hp_cost": {"value": [0.2, 0.5], "level": "unverified"},
+    "jungler_hp_mult": {"value": 0.5, "level": "calibrated", "note": "정글러가 교전·한타에서 잃는 체력은 hp_cost × 이 값. jungler.hp_loss_per_clear_s 참고"}
   },
   "objective": {
     "epic_dps_factor": {"value": 0.75, "level": "calibrated", "note": "에픽 몬스터 방어력 등으로 정글러 피해가 줄어드는 정도. tools/objective_fit.py: 리플레이 1초 동선 처치 시간 309건(정글러 도착→처치)에 시뮬 공식 맞춤(0.75, 이전 0.8)"},
@@ -169,7 +171,7 @@
     "helper_dps": {"value": 100, "level": "calibrated", "note": "합류한 라이너 1명이 더하는 초당 피해. 처치 시간 회귀 97~116(이전 70)"},
     "contest_loser_death": {"value": 0.35, "level": "unverified"},
     "hp_loss_per_kill": {"value": {"dragon": 0.305, "grubs": 0.213, "herald": 0.344}, "level": "measured", "note": "에픽 몬스터 한 번 처치(유충은 3마리)에 잃는 체력 비율(최대 체력 대비), 함께 친 인원이 나눠 받음. tools/objective_fit.py: 리플레이 70판 정글러-분 받은 피해 회귀(1/인원 몫 계수, se 0.04~0.06). 2026-10-24 전에는 0(공짜)"},
-    "rally": {"value": {"travel_s": 45, "adjacent_prob": [0.6, 0.7], "join_prob": [0.1, 0.45], "respond_prob": [0.3, 0.8], "respond_hold_s": 10}, "level": "calibrated", "note": "정글러가 오브젝트를 시작할 때 그 라인(용=바텀, 유충·전령=탑)에 서 있는 아군 라이너는 adjacent_prob, travel_s초 안에 올 수 있는 다른 아군 라이너는 join_prob[14분 전, 후]로 합류, 적 라이너는 respond_prob로 모여 respond_hold_s 더 머묾(그 둥지에서 group_fight). 리플레이 10~20분 킬 관여 인원 분포에 맞춤. 2026-10-25 합류 확률을 처치 인원(어시스트+1)에 맞춤: 실제 용 14분 전 1.82·후 2.16, 유충 1.44, 전령 2.03 / 규칙 봇끼리 1.71·2.02·1.50·2.07(이전 2.54·2.94·2.26·3.07, 라이너는 그 라인에 있으면 항상 합류였음)"}
+    "rally": {"value": {"travel_s": 45, "adjacent_prob": [0.6, 0.7], "join_prob": [0.1, 0.45], "respond_prob": [0.3, 0.8], "respond_hold_s": 10, "unseen_notice_prob": {"dragon": 1.0, "grubs": 1.0, "herald": 0.5}}, "level": "calibrated", "note": "2026-11-29 unseen_notice_prob: 둥지가 안 보여도 적이 알아채고 respond_prob로 모일 확률(전엔 둥지 시야가 있을 때만 → 학습 정글러 용 시작 139번 중 적이 본 건 18번). 1,000판 처치 ±30초 둥지 3,000 안 사망(양 팀 합/처치당, 1명 이상 비율): 용 실제 0.70·35%, 규칙 봇끼리 전 0.34·27% → 0.59·41%, 유충 0.48·29% → 0.36·29%, 전령 0.62·32% → 0.59·44%(체력 보정 포함, sim/objective_risk.py). 용은 1.0이어도 실제보다 적음. 정글러가 오브젝트를 시작할 때 그 라인(용=바텀, 유충·전령=탑)에 서 있는 아군 라이너는 adjacent_prob, travel_s초 안에 올 수 있는 다른 아군 라이너는 join_prob[14분 전, 후]로 합류, 적 라이너는 respond_prob로 모여 respond_hold_s 더 머묾(그 둥지에서 group_fight). 리플레이 10~20분 킬 관여 인원 분포에 맞춤. 2026-10-25 합류 확률을 처치 인원(어시스트+1)에 맞춤: 실제 용 14분 전 1.82·후 2.16, 유충 1.44, 전령 2.03 / 규칙 봇끼리 1.71·2.02·1.50·2.07(이전 2.54·2.94·2.26·3.07, 라이너는 그 라인에 있으면 항상 합류였음)"}
   },
   "agent": {
     "_doc": "5단계 학습 정글러가 쓰는 행동의 비용 값. 규칙 봇은 쓰지 않는다.",
