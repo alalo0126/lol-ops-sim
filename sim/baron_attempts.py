@@ -285,7 +285,7 @@ def main():
     L += ["## 먼저 들어간 시도(시작 전 30초 적 정글러가 둥지에 없음)", ""]
     L += table(real, f"실제 천상계 (26.21, 양 팀 정글러, {n_real}판)")
     L += table(rule, "시뮬: 규칙 봇끼리 (양 팀)")
-    L += table([r for r in pol if r["agent"]], "시뮬: 학습 정글러 stage23_late 쪽")
+    L += table([r for r in pol if r["agent"]], "시뮬: 학습 정글러 쪽")
     L += table([r for r in pol if not r["agent"]], "시뮬: 그 상대 규칙 봇 쪽")
     L += ["## 적이 먼저 와 있던 둥지에 들어간 경우(막으러 감)", ""]
     L += table(real, "실제 천상계", first=False)
