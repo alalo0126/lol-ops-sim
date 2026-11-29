@@ -31,6 +31,8 @@
     "invade_min_enemy_dist": {"value": 6000, "level": "unverified", "note": "적 정글러를 마지막으로 본 곳과 캠프 사이 최소 거리"},
     "invade_max_travel_s": {"value": 20, "level": "unverified"},
     "objective_go_prob": {"value": 0.25, "level": "unverified", "note": "갱 기회가 없을 때 가장 가까운 살아 있는 오브젝트로 갈 확률(결정마다). 아니면 캠프로. objective_go_prob_by에 이름이 있으면 그 값"},
+    "dragon_gold_coef": {"value": 0.24, "level": "measured", "note": "두 번째 용부터 고를 확률 × exp(계수 × 팀 골드 차(천)). 1,000판 첫 용 처치 로지스틱의 골드 계수 +0.24/천(reports/dragon_cost_notes.md). 2026-11-29 후반 확장(영혼 팀이 앞선 팀이도록)"},
+    "dragon_repeat_prob": {"value": 0.35, "level": "calibrated", "note": "두 번째 용부터 규칙 봇이 용을 고르는 확률(첫 용은 objective_go_prob_by). 2026-11-29 후반 확장 때 추가: 1단계 1,000판 20분 전 원소 용 판당 2.28(시뮬 1.70)에 맞춤"},
     "objective_go_prob_by": {"value": {"dragon": 0.02}, "level": "calibrated", "note": "1단계 1,000판 첫 용 처치 시각 중앙 8.43분(중앙값 95% 8.08~8.62, p25~p75 6.52~10.52, 994판)에 규칙 봇 160판을 맞춤(objective_go_prob_by.dragon·setup_prob·contest_prob 함께): 바꾸기 전 6.64분(6.17~7.30), 바꾼 뒤 8.54분(7.15~10.82)"},
     "contest_prob": {"value": 0.3, "level": "calibrated", "note": "적 정글러가 오브젝트를 치는 중이거나(시야·라이너 핑으로 안다고 봄), 살아 있는 오브젝트 근처(contest_hops 안)에서 contest_seen_within_s 안에 봤을 때 다투러 갈 확률(결정마다). 0.8 → 0.3: 1단계 1,000판 첫 용 처치 시각 중앙 8.43분(중앙값 95% 8.08~8.62, p25~p75 6.52~10.52, 994판)에 규칙 봇 160판을 맞춤(objective_go_prob_by.dragon·setup_prob·contest_prob 함께): 바꾸기 전 6.64분(6.17~7.30), 바꾼 뒤 8.54분(7.15~10.82)"},
     "setup_prob": {"value": 0.0, "level": "calibrated", "note": "드래곤 생성까지 남은 시간이 이동 시간 ~ 이동 시간 + setup_before_s일 때 둥지로 미리 갈 확률(결정마다). 0.2 → 0: 1단계 1,000판 첫 용 처치 시각 중앙 8.43분(중앙값 95% 8.08~8.62, p25~p75 6.52~10.52, 994판)에 규칙 봇 160판을 맞춤(objective_go_prob_by.dragon·setup_prob·contest_prob 함께): 바꾸기 전 6.64분(6.17~7.30), 바꾼 뒤 8.54분(7.15~10.82)"},
@@ -191,5 +193,6 @@
         "diamond":    {"reaction_s": 0.8, "short_exposure_detect": 0.5}
       }, "level": "unverified", "note": "설계 문서 인지 제약 기본값. Riot API로 측정 불가라 미검증 추정으로 시작"},
     "node_dwell_radius": {"value": 600, "level": "unverified", "note": "노드를 지날 때 그 노드 시야 안에 머무는 거리. 머무는 시간 = 이 값 ÷ 이동 속도"}
-  }
+  },
+  "late": {"value": {"ahead_gold": 3000, "min_allies": 4, "far_jungler": 6000, "group_after_s": 1200, "baron_fight": 0.0, "elder_fight": 1.2, "soul_fight": 0.8, "baron_siege_mult": 1.8, "baron_push_mult": 1.5, "super_push": 0.004, "inhibitor_tier_mult": 0.8, "inhib_respawn_s": 300, "nexus_turrets_hp": 10, "nexus_hp": 5, "nexus_tier_mult": [0.8, 0.8], "nexus_turret_gold_global": 50, "elder_hp_per_min": 290, "dragon_go_prob": 0.3, "death_timer": {"start_min": 15, "max_mult": 1.5, "max_at_min": 55}, "rally": {"travel_s": 60, "join_prob": 0.9, "notice_prob": 0.7, "respond_prob": 0.9}}, "level": "calibrated", "note": "후반 확장(sim/late.py). 버프 교전·공성 값은 첫 자리표시 → sim/targets_late.json(바론 뒤 3분 건물, 같은 골드 첫 바론 팀 67%, 경기 길이)에 맞춤. 시작 조건·대응은 kk 확정 기본값(2026-11-29). 넥서스 포탑 2개=hp 10(방패 칸), 넥서스 5. 부활 시간 증가는 nerfplz(15분부터 55분 1.5배, 선형 가정)."}
 }

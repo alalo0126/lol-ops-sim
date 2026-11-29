@@ -86,6 +86,7 @@ class Champ:
     last_group: float = -999.0   # 마지막 무리 교전 시각
     support_wards: float = 0.0   # 서폿 아이템 와드 충전(실수)
     legendaries: int = 0         # 완성 아이템 수(아이템 골드 문턱으로 셈, params items.legendary_item_gold)
+    fight_bonus: float = 0.0     # 후반(sim/late.py): 바론·장로 버프·영혼이 주는 교전 로그오즈 보정
 
     def alive(self, now):
         return now >= self.dead_until
@@ -122,9 +123,10 @@ RADIUS_VISION = True
 
 
 class Game:
-    def __init__(self, seed=0, cognition="challenger", rules=None, bot_classes=None, jungler_override=None):
+    def __init__(self, seed=0, cognition="challenger", rules=None, bot_classes=None, jungler_override=None, horizon=GAME_END_S):
         """jungler_override = {팀: (game, champ) → 봇}. 5단계 학습 정글러를 한 팀에만 넣을 때 쓴다."""
         from .bots import JunglerBot, LanerBot
+        self.horizon = horizon
         self.rules = rules or Rules()
         self.p = self.rules.params
         self.map = MapGraph(self.rules.map)
@@ -190,6 +192,12 @@ class Game:
         self.obj_taken = {"dragon": {100: 0, 200: 0}, "grubs": {100: 0, 200: 0}, "herald": {100: 0, 200: 0}}
         self.grub_stacks = {100: 0, 200: 0}   # 시뮬은 유충 3마리를 한 번에 잡는다
         self.herald_at = None                  # (처치 시각, 팀)
+        # 후반 확장(sim/late.py): horizon이 20분보다 길 때만. ended = 이긴 팀(넥서스·항복), None이면 진행 중
+        self.ended = None
+        self.late = None
+        if horizon > GAME_END_S:
+            from .late import Late
+            self.late = Late(self)
 
     # ------------------------------------------------------------------ 조회
     def ally(self, c, role):
@@ -301,7 +309,7 @@ class Game:
         dist = value * (1 + (b["assist_share"] if assists else 0))
         victim.bounty = 0.0 if victim.bounty > 0 else victim.bounty - dist / b["death_gold_per_bounty"]
         died_at = victim.node
-        victim.dead_until = self.t + cb["death_timer_s"][victim.level - 1]
+        victim.dead_until = self.t + cb["death_timer_s"][victim.level - 1] * (self.late.death_mult() if self.late else 1.0)
         victim.path, victim.task, victim.hp = [], None, 1.0
         self._vis_cache.clear()
         rec = self.intel[300 - victim.team].setdefault(victim.pid, {"flash_ready_at": 0.0})
@@ -533,9 +541,11 @@ class Game:
 
     # ------------------------------------------------------------------ 오브젝트
     def objective_time(self, c, name, helpers):
-        lv = max(self.avg_level(), {"dragon": 6, "grubs": 7, "herald": 9}[name])
+        lv = max(self.avg_level(), {"dragon": 6, "grubs": 7, "herald": 9, "baron": 11, "elder": 13}[name])
         o = self.rules.objectives
-        if name == "dragon":
+        if name in ("baron", "elder"):
+            hp = self.late.epic_hp(name, lv)
+        elif name == "dragon":
             hp = 3625 + 375 * (lv - 1)
         elif name == "grubs":
             hp = lerp_level(o["voidgrubs"]["stats_v26_1"]["hp_by_level"], lv) * 3
@@ -572,11 +582,13 @@ class Game:
         lv = self.avg_level()
         group = [c] + [h for h in helpers if h.alive(self.t)]
         # 에픽 몬스터가 때리는 피해: 함께 친 인원이 나눠 받는다(params objective.hp_loss_per_kill, 실제 받은 피해 회귀)
-        c.hp = max(0.05, c.hp - self.p["objective"]["hp_loss_per_kill"][name] / len(group))
+        c.hp = max(0.05, c.hp - self.p["objective"]["hp_loss_per_kill"].get(name, 0.3) / len(group))
         if name == "dragon":
             for m in group:
                 self.give_gold(m, o["drake"]["rewards"]["kill_gold"])
                 self.give_xp(m, lerp_level(o["drake"]["rewards"]["local_xp"], lv))
+        elif name in ("baron", "elder"):
+            pass   # 보상·버프는 sim/late.py on_kill
         elif name == "grubs":
             r = o["voidgrubs"]["rewards_each"]
             for m in group:
@@ -594,6 +606,8 @@ class Game:
             self.herald_at = (self.t, c.team)
         ob["alive"] = False
         ob["spawn_at"] = self.t + ob["respawn"] if ob["respawn"] else None
+        if self.late:
+            self.late.on_kill(c, name, group)
         self.events.append({"t": self.t, "type": "objective", "name": name, "team": c.team, "pid": c.pid, "people": len(group)})
         c.task = None
 
@@ -791,6 +805,8 @@ class Game:
         self._skirmish()
         self._group_fight()
         self.lanes.tick()
+        if self.late:
+            self.late.tick()
         self.update_intel()
         for c in self.champs:
             if c.alive(self.t):
@@ -798,8 +814,9 @@ class Game:
         if self.t % 60 == 0:
             self.record_frame()
 
-    def run(self, until=GAME_END_S):
+    def run(self, until=None):
+        until = self.horizon if until is None else until
         self.record_frame()
-        while self.t < until:
+        while self.t < until and self.ended is None:
             self.step()
         return self

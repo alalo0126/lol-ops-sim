@@ -19,13 +19,15 @@ from . import events
 
 LANES = ("top", "mid", "bot")
 TIERS = ("outer", "inner", "inhib")
+LATE_TIERS = TIERS + ("inhibitor",)   # 후반 확장: 4번째 = 억제기(sim/late.py)
 
 
 class Lanes:
     def __init__(self, game):
         self.g = game
         self.p = game.p["lanes"]
-        self.towers = {T: {ln: [float(self.p["plates_per_turret"])] * len(TIERS) for ln in LANES} for T in (100, 200)}
+        n = len(LATE_TIERS) if game.horizon > 1200 else len(TIERS)
+        self.towers = {T: {ln: [float(self.p["plates_per_turret"])] * n for ln in LANES} for T in (100, 200)}
         self.first_tower = False
         self.wave_no = 0
         self.next_wave = self.p["first_arrival_s"]
@@ -62,12 +64,14 @@ class Lanes:
         p = self.p["push"]
         for ln in LANES:
             here = {T: self.present(T, ln) for T in (100, 200)}
-            s = {T: sum(self.strength(c) for c in here[T]) for T in (100, 200)}
+            s = {T: sum(self.strength(c) for c in here[T]) * (g.late.push_mult(T) if g.late else 1.0) for T in (100, 200)}
             for T in (100, 200):
                 for c in here[T]:
                     if c.role == "UTILITY":
                         g.give_gold(c, self.p["support_item_gold_per_s"], gv=True)
             w = g.wave[ln] + p["rate"] * (s[100] - s[200]) + p["revert"] * (0.5 - g.wave[ln]) + g.rng.gauss(0, p["sigma"])
+            if g.late:   # 억제기가 깨진 라인은 슈퍼 미니언이 상대 쪽으로 민다
+                w += g.p["late"]["super_push"] * (g.late.inhib_down(200, ln) - g.late.inhib_down(100, ln))
             g.wave[ln] = min(1.0, max(0.0, w))
             if ln == "mid" and g.mid_matchup and g.t < g.mid_matchup["until_s"]:
                 self.mid_matchup_tick(here)
@@ -176,10 +180,15 @@ class Lanes:
         g, pv = self.g, self.p
         dfn = 300 - att
         i = self.front(dfn, ln)
-        if i is None:
-            return
         d = pv["tower_damage"]
-        dmg = (d["minions"] + d["per_strength"] * champ_strength) * d["tier_mult"][i]
+        if i is None:
+            if g.late:
+                dmg = (d["minions"] + d["per_strength"] * champ_strength) * g.late.siege_mult(att)
+                g.late.siege_nexus(att, ln, dmg, self.present(att, ln))
+            return
+        dmg = (d["minions"] + d["per_strength"] * champ_strength) * (d["tier_mult"] + [g.p["late"]["inhibitor_tier_mult"]] if g.late else d["tier_mult"])[i]
+        if g.late:
+            dmg *= g.late.siege_mult(att)
         dmg *= min(1.0, g.t / d["full_at_s"]) ** d["early_power"]   # 초반 포탑은 잘 안 깨짐(방패 시각 분포에 맞춘 증가 곡선)
         dmg *= self.upper_mult(att, ln)
         before = self.towers[dfn][ln][i]
@@ -187,6 +196,13 @@ class Lanes:
         self.towers[dfn][ln][i] = after
         here = self.present(att, ln)
         broken = math.ceil(before) - math.ceil(after) - (1 if after <= 0 else 0)   # 마지막 칸은 포탑 파괴로 계산
+        if i >= len(TIERS):
+            if after <= 0 < before:   # 억제기: 방패·골드 없음, 5분 뒤 다시 생김
+                g.late.inhib_down_at[dfn][ln] = g.t
+                g.wave[ln] = 0.5
+                g.bump_info()
+                g.events.append({"t": g.t, "type": "inhibitor", "team": att, "lane": ln, "pids": [c.pid for c in here]})
+            return
         for _ in range(broken):
             self.plate(att, dfn, ln, i, here)
         if after <= 0 < before:

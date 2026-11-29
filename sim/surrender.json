@@ -1,0 +1,13 @@
+{
+ "_doc": "후반 확장 5단계: 항복 위험(분당) 맞춤. 전체 길이 1,000판 → sim/surrender.json.",
+ "coef": {
+  "intercept": -3.9915,
+  "gold_deficit_k": 0.267,
+  "minute_after_15": -0.0803
+ },
+ "level": "calibrated",
+ "surrender_games": 493,
+ "ahead_team_surrenders": 10,
+ "rows": 9903,
+ "events": 476
+}
