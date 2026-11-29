@@ -21,6 +21,7 @@ from .winprob import WinProb
 
 MINUTES = range(18, 31)
 POLICY = os.environ.get("STAGE6_POLICY") or os.path.join(ROOT, "models", "stage23_late", "policy_latest.npz")
+TAG = os.environ.get("STAGE6_TAG", "")   # 정책별로 결과 파일을 나눌 때(예: _21a)
 LANE = {"TOP_LANE": "top", "MID_LANE": "mid", "BOT_LANE": "bot"}
 TIER = {"OUTER_TURRET": 0, "INNER_TURRET": 1, "BASE_TURRET": 2}
 _S = {}
@@ -158,7 +159,7 @@ def situations(a):
     with Pool(initializer=_init) as pool:
         n = len(load_compact(os.path.join(ROOT, "data", "stage6_full.json.gz")))
         R = [s for r in pool.imap(_situations, range(n), chunksize=8) for s in r]
-    json.dump(R, open(os.path.join(ROOT, "data", "stage6_late_situations.json"), "w", encoding="utf-8"))
+    json.dump(R, open(os.path.join(ROOT, "data", f"stage6_late_situations{TAG}.json"), "w", encoding="utf-8"))
     print(len(R), "상황")
 
 
@@ -173,7 +174,7 @@ def _cf(job):
 
 
 def counterfactual(a):
-    S = json.load(open(os.path.join(ROOT, "data", "stage6_late_situations.json"), encoding="utf-8"))
+    S = json.load(open(os.path.join(ROOT, "data", f"stage6_late_situations{TAG}.json"), encoding="utf-8"))
     rng = np.random.default_rng(7)
     pick = rng.choice(len(S), min(a.sample, len(S)), replace=False)
     jobs = []
@@ -185,14 +186,47 @@ def counterfactual(a):
                 jobs.append((s["mi"], s["team"], s["minute"], seed, cat))
     with Pool(initializer=_init) as pool:
         R = pool.map(_cf, jobs, chunksize=16)
-    json.dump(R, open(os.path.join(ROOT, "data", "stage6_late_cf.json"), "w", encoding="utf-8"))
+    json.dump(R, open(os.path.join(ROOT, "data", f"stage6_late_cf{TAG}.json"), "w", encoding="utf-8"))
     print(len(R), "반사실")
+
+
+def focus(a):
+    """바론이 살아 있는 상황만(골드 상태별), 범주 몇 개를 여러 번 반복해 구간을 좁힌다 → data/stage6_late_focus{TAG}.json."""
+    S = json.load(open(os.path.join(ROOT, "data", f"stage6_late_situations{TAG}.json"), encoding="utf-8"))
+    S = [s for s in S if s["baron"] == "바론 있음"]
+    jobs = []
+    for i, s in enumerate(S):
+        for r in range(a.repeats):
+            seed = 700000 + i * 10 + r
+            for cat in (None, "objective", "lane", "farm", "recall"):
+                jobs.append((s["mi"], s["team"], s["minute"], seed, cat))
+    with Pool(initializer=_init) as pool:
+        R = pool.map(_cf, jobs, chunksize=16)
+    json.dump(R, open(os.path.join(ROOT, "data", f"stage6_late_focus{TAG}.json"), "w", encoding="utf-8"))
+    by = collections.defaultdict(dict)
+    for r in R:
+        by[(r["mi"], r["team"], r["minute"], r["seed"])][r["cat"]] = r
+    sit = {(s["mi"], s["team"], s["minute"]): s for s in S}
+    lines = ["| 상황 | 범주 | 쌍 | 차이(%p) | 95% 구간 |", "|---|---|---|---|---|"]
+    for gs in ("앞섬", "비슷", "뒤짐"):
+        for c in ("objective", "lane", "farm", "recall"):
+            # 같은 상황의 반복은 묶어서(상황 단위 평균) 구간을 잰다
+            per = collections.defaultdict(list)
+            for k, v in by.items():
+                if c in v and "free" in v and sit[k[:3]]["gold"] == gs:
+                    per[k[:3]].append(v[c]["win"] - v["free"]["win"])
+            d = [np.mean(x) for x in per.values()]
+            if len(d) > 10:
+                m, se = np.mean(d), np.std(d, ddof=1) / math.sqrt(len(d))
+                lines.append(f"| 골드 {gs} · 바론 있음 | {CAT_KO[c]} | {len(d)} | {100 * m:+.1f} | {100 * (m - 1.96 * se):+.1f}~{100 * (m + 1.96 * se):+.1f} |")
+    print("\n".join(lines))
+    open(os.path.join(ROOT, "data", f"stage6_late_focus{TAG}.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
 
 
 # ---------------------------------------------------------------------- 3. 보고서
 def report(a):
-    S = json.load(open(os.path.join(ROOT, "data", "stage6_late_situations.json"), encoding="utf-8"))
-    C = json.load(open(os.path.join(ROOT, "data", "stage6_late_cf.json"), encoding="utf-8"))
+    S = json.load(open(os.path.join(ROOT, "data", f"stage6_late_situations{TAG}.json"), encoding="utf-8"))
+    C = json.load(open(os.path.join(ROOT, "data", f"stage6_late_cf{TAG}.json"), encoding="utf-8"))
     L = ["# 6단계 후반 비교 (18~30분, %d 상황)\n" % len(S), f"정책: `{os.path.relpath(POLICY, ROOT)}`, 35분 컷 시뮬(sim/late.py).\n",
          "## 다음 1분 범주 비율 (실제 천상계 / AI)\n", "| 범주 | 실제 | AI |", "|---|---|---|"]
     n = len(S)
@@ -233,18 +267,18 @@ def report(a):
         if len(dd) > 10:
             m, se = np.mean(dd), np.std(dd, ddof=1) / math.sqrt(len(dd))
             L.append(f"- 골드 {gs} · 바론 있음에서 오브젝트로 묶기: {100 * m:+.1f}%p (95% {100 * (m - 1.96 * se):+.1f}~{100 * (m + 1.96 * se):+.1f}, {len(dd)}쌍)")
-    open(os.path.join(ROOT, "reports", "stage6_late.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
+    open(os.path.join(ROOT, "reports", f"stage6_late{TAG}.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
     print("\n".join(L))
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["situations", "counterfactual", "report"])
+    ap.add_argument("cmd", choices=["situations", "counterfactual", "report", "focus"])
     ap.add_argument("--sample", type=int, default=1200)
     ap.add_argument("--repeats", type=int, default=1)
     a = ap.parse_args()
     os.environ.setdefault("SIM_HORIZON", str(LATE_END_S))
-    {"situations": situations, "counterfactual": counterfactual, "report": report}[a.cmd](a)
+    {"situations": situations, "counterfactual": counterfactual, "report": report, "focus": focus}[a.cmd](a)
 
 
 if __name__ == "__main__":

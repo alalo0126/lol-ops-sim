@@ -305,7 +305,9 @@ def reconstruct(rm, team, minute, policy_fn, wp, seed=0, rules=None, constrain=N
     for c in g.champs:
         pid = rm.pid[(c.team, c.role)]
         f = rm.pf(minute, pid)
-        c.level, c.xp = f["level"], float(f["xp"])
+        # 19·20레벨은 탑 역할 퀘스트 보상(26.x, 1,000판 후반 탑 챔피언에만 나옴: 19레벨 최소 경험치 20,349인데 18레벨로 27,072도 있음).
+        # 시뮬은 18레벨까지라 18로 자름(후반 확장 7단계 단순화)
+        c.level, c.xp = min(18, f["level"]), float(f["xp"])
         c.earned = float(f["total_gold"] - 500)
         c.spent = float(f["total_gold"] - f["current_gold"])
         c.item_gold = c.spent - (g.rules.positions["jungle_item"]["cost"] if c.role == "JUNGLE" else 0)
@@ -322,7 +324,7 @@ def reconstruct(rm, team, minute, policy_fn, wp, seed=0, rules=None, constrain=N
         last_death = max((k[0] for k in rm.kills if k[0] <= t_ms and k[2] == pid), default=None)
         dead_for = 0.0
         if last_death is not None:
-            lv_then = rm.pf(min(minute, int(last_death // 60000)), pid)["level"]
+            lv_then = min(18, rm.pf(min(minute, int(last_death // 60000)), pid)["level"])
             mult = 1.0
             if g.late:   # 후반 부활 시간 증가(죽은 시각 기준)
                 d = g.p["late"]["death_timer"]
