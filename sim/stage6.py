@@ -263,7 +263,7 @@ def _assign_camps(rm, team, minute, g, shift_s=0.0):
     return last_kill
 
 
-def reconstruct(rm, team, minute, policy_fn, wp, seed=0, rules=None, constrain=None, camp_shift_s=0.0):
+def reconstruct(rm, team, minute, policy_fn, wp, seed=0, rules=None, constrain=None, camp_shift_s=0.0, horizon=1200):
     """실제 경기 minute분 상태를 시뮬레이터로 옮긴 Game과 그 팀 학습 정글러를 돌려준다.
 
     constrain = (범주, 끝 시각): 끝 시각 전까지, 그 범주 행동을 한 번 끝낼 때까지 학습 정글러의 주 행동을 그 범주로 묶는다(반사실 실험).
@@ -295,7 +295,7 @@ def reconstruct(rm, team, minute, policy_fn, wp, seed=0, rules=None, constrain=N
         holder["bot"].cstate = state if constrain is not None else None
         return holder["bot"]
 
-    g = Game(seed=seed, rules=rules, jungler_override={team: make})
+    g = Game(seed=seed, rules=rules, jungler_override={team: make}, horizon=horizon)
     t = minute * 60
     g.t = t
     t_ms = t * 1000
@@ -323,7 +323,11 @@ def reconstruct(rm, team, minute, policy_fn, wp, seed=0, rules=None, constrain=N
         dead_for = 0.0
         if last_death is not None:
             lv_then = rm.pf(min(minute, int(last_death // 60000)), pid)["level"]
-            dead_for = last_death / 1000 + cb["death_timer_s"][lv_then - 1] - t
+            mult = 1.0
+            if g.late:   # 후반 부활 시간 증가(죽은 시각 기준)
+                d = g.p["late"]["death_timer"]
+                mult = 1.0 + (d["max_mult"] - 1.0) * min(1.0, max(0.0, (last_death / 60000 - d["start_min"]) / (d["max_at_min"] - d["start_min"])))
+            dead_for = last_death / 1000 + cb["death_timer_s"][lv_then - 1] * mult - t
         if dead_for > 0:
             c.dead_until = t + dead_for
             c.node = f"{SIDE[c.team]}_fountain"
@@ -364,6 +368,8 @@ def reconstruct(rm, team, minute, policy_fn, wp, seed=0, rules=None, constrain=N
     # 오브젝트
     t0 = t_ms
     for name, ob in g.objectives.items():
+        if name in ("baron", "elder"):
+            continue   # 후반 상태는 sim/stage6_late.py late_state
         kills = [e for e in rm.elite if ELITE_KEY.get(e[1]) == name and e[0] <= t0]
         for tm in (100, 200):
             n = sum(1 for e in kills if e[3] == tm)
