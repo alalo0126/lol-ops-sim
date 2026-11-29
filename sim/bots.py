@@ -191,7 +191,7 @@ class JunglerBot:
         if task["kind"] == "camp":
             camp = g.camps[task["camp"]]
             return camp.alive or camp.spawn_at - g.t <= self.travel(camp.node) + 20
-        if task["kind"] == "objective":
+        if task["kind"] in ("objective", "defend"):
             return g.objectives[task["name"]]["alive"]
         return True
 
@@ -288,6 +288,13 @@ class JunglerBot:
     def arrive(self, task):
         g, c = self.g, self.c
         kind = task["kind"]
+        if kind == "defend":   # 적이 치는 바론·장로 앞: 끝날 때까지 머묾(강타 다툼은 game.finish_objective)
+            if g.objectives[task["name"]]["alive"] and g.t < task["until"]:
+                c.busy_until = task["until"]
+                task["until"] = g.t   # 다음 틱엔 작업을 끝낸다
+            else:
+                c.task = None
+            return
         if kind == "camp":
             camp = g.camps[task["camp"]]
             if camp.alive:
@@ -347,6 +354,19 @@ class JunglerBot:
             if big:
                 seen_by_enemy = (ob["node"] in g.vision(300 - c.team) or g.rng.random() < pl["notice_prob"]) \
                     and g.late.respond(300 - c.team, "elder" if task["name"] == "dragon" else task["name"])
+            if big and g.late.respond(300 - c.team, "elder" if task["name"] == "dragon" else task["name"]):
+                # 적 정글러도 막으러 온다(리플레이 64판: 먼저 들어간 바론 시도 중 적 정글러 2,000 안 비슷 70%·뒤짐 60%·앞섬 32%,
+                # 이 대응이 없던 시뮬은 10~16%, sim/baron_attempts.py). 학습 정글러는 스스로 고르므로 규칙 봇만.
+                ej = g.enemy(c, "JUNGLE")
+                eb = g.bots.get(ej.pid)
+                if ej.alive(g.t) and type(eb) is JunglerBot and not (ej.task and ej.task.get("kind") in ("recalling", "objective")) \
+                        and g.map.nodes[ej.node]["kind"] != "fountain" \
+                        and g.map.travel_s(ej.node, ob["node"], ej.ms) <= pl["travel_s"] and g.rng.random() < pl["jungler_respond_prob"]:
+                    ej.task = {"kind": "defend", "node": ob["node"], "name": task["name"], "until": g.t + dur + pr["respond_hold_s"]}
+                    ej.last_decision = g.t
+                    ej.busy_until = g.t
+                    if ej.node != ob["node"]:
+                        g.move_to(ej, ob["node"])
             for a in g.champs:
                 if seen_by_enemy and a.team != c.team and free(a) \
                         and g.map.travel_s(a.node, ob["node"], a.ms) <= (pl["travel_s"] if big else pr["travel_s"]) \

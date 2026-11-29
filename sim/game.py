@@ -578,6 +578,11 @@ class Game:
             if self.rng.random() < self.p["objective"]["contest_loser_death"]:
                 self.kill(c, rival, [])
             rival.task = None
+        elif name in ("baron", "elder") and self.late is not None and rival.alive(self.t) and rival.node == ob["node"] \
+                and self.rng.random() < self.p["late"]["steal_prob"]:
+            # 막으러 온 적 정글러의 강타 스틸(리플레이 64판, sim/baron_attempts.py로 맞춤)
+            c, helpers = rival, []
+            self.events.append({"t": self.t, "type": "steal", "name": name, "team": c.team})
         o = self.rules.objectives
         lv = self.avg_level()
         group = [c] + [h for h in helpers if h.alive(self.t)]
