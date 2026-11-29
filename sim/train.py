@@ -154,7 +154,9 @@ def main():
     ap.add_argument("--selfplay", type=float, default=0.0, help="상대 정글러를 정책 풀에서 고르는 경기 비율(나머지는 규칙 봇)")
     ap.add_argument("--pool-every", dest="pool_every", type=int, default=10, help="이 반복마다 현재 정책을 상대 풀에 넣음")
     ap.add_argument("--pool-size", dest="pool_size", type=int, default=8)
+    ap.add_argument("--horizon", type=int, default=1200, help="경기 길이 상한(초). 1200보다 크면 후반 확장(바론·장로·넥서스, 2100 = 35분)")
     cfg = ap.parse_args()
+    os.environ["SIM_HORIZON"] = str(cfg.horizon)     # 작업 프로세스가 물려받음(sim/rollout.py horizon())
     os.makedirs(cfg.out, exist_ok=True)
     real_path = cfg.real
     if cfg.real:
@@ -182,7 +184,7 @@ def main():
     new_log = not (cfg.resume and os.path.exists(log_path))
     logf = open(log_path, "w" if new_log else "a", newline="", encoding="utf-8")
     fields = ["iter", "games", "samples", "phi_mean", "cs10", "gold10", "k10", "d10", "dragons", "ganks", "invade_camps",
-              "lanefarm", "phi_rule", "phi_self", "enemy_dragons", "pg_loss", "v_loss", "entropy", "approx_kl", "clipfrac", "bc_loss", "bc_acc", "revived", "sec"]
+              "lanefarm", "phi_rule", "phi_self", "enemy_dragons", "minutes", "win", "barons", "enemy_barons", "pg_loss", "v_loss", "entropy", "approx_kl", "clipfrac", "bc_loss", "bc_acc", "revived", "sec"]
     w = csv.DictWriter(logf, fieldnames=fields)
     if new_log:
         w.writeheader()
@@ -204,7 +206,9 @@ def main():
                    "lanefarm": round(st("lanefarm"), 2),
                    "phi_rule": round(float(np.mean([g["phi"] for g in games if g.get("opp") is None] or [np.nan])), 4),
                    "phi_self": round(float(np.mean([g["phi"] for g in games if g.get("opp") is not None] or [np.nan])), 4),
-                   "enemy_dragons": round(st("enemy_dragons"), 2), **{k: round(v, 4) for k, v in info.items()}, "sec": round(time.time() - t0, 1)}
+                   "enemy_dragons": round(st("enemy_dragons"), 2), "minutes": round(st("minutes"), 1),
+                   "win": round(float(np.nanmean([g["stats"]["won"] for g in games])), 3) if cfg.horizon > 1200 else "",
+                   "barons": round(st("barons"), 2), "enemy_barons": round(st("enemy_barons"), 2), **{k: round(v, 4) for k, v in info.items()}, "sec": round(time.time() - t0, 1)}
             w.writerow(row)
             logf.flush()
             policy.save(latest)

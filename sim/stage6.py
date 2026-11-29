@@ -35,7 +35,7 @@ CAT_ACTIONS = {
     "farm": list(range(A_CAMP, A_CAMP + 6)) + [A_SCUTTLE, A_SCUTTLE + 1] + [A_MOVE, A_MOVE + 1],
     "invade": list(range(A_INVADE, A_INVADE + 6)) + [A_MOVE + 2, A_MOVE + 3],
     "lane": list(range(A_GANK, A_GANK + 3)) + list(range(A_COVER, A_COVER + 3)) + list(range(A_FARM, A_FARM + 3)),
-    "objective": list(range(A_OBJ, A_OBJ + 3)) + [A_MOVE + 6, A_MOVE + 7],
+    "objective": list(range(A_OBJ, A_OBJ + 3)) + [A_MOVE + 6, A_MOVE + 7, N_MAIN - 2, N_MAIN - 1],
     "river": [A_MOVE + 4, A_MOVE + 5, A_WAIT],
     "recall": [A_RECALL],
 }

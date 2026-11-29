@@ -1,6 +1,7 @@
 """후반 확장 4단계: 0~35분 승률 모델. 전체 길이 1,000판(data/stage6_full.json.gz) → sim/winprob_late.json.
 
     python3 -m tools.fit_winprob_late
+    python3 -m tools.fit_winprob_late --sim    :: 보상용: 시뮬이 만드는 5개 특징(골드·경험치·용·유충·전령)만, 1~35분 → sim/winprob35.json
 
 기존 sim/winprob.json(0~20분)과 같은 형식(분별 로지스틱, 블루−레드 차이). 특징:
 골드·경험치(천), 드래곤(원소 용), 유충, 전령, 영혼(있으면 ±1), 바론 버프 중(처치 뒤 180초, ±1),
@@ -15,7 +16,8 @@ from tools.fit_winprob import fit_logistic, cv_score, design
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MINUTES = list(range(1, 36))
 DRAKES = {"EARTH_DRAGON", "FIRE_DRAGON", "HEXTECH_DRAGON", "AIR_DRAGON", "WATER_DRAGON", "CHEMTECH_DRAGON"}
-FEATS = ["gold", "xp", "dragons", "grubs", "heralds", "soul", "baron_buff", "elder_buff", "towers", "inhib_down"]
+ALL = ["gold", "xp", "dragons", "grubs", "heralds", "soul", "baron_buff", "elder_buff", "towers", "inhib_down"]
+FEATS = ALL
 BASE = ["gold", "xp"]
 SCALE = {"gold": 1000.0, "xp": 1000.0}
 
@@ -28,7 +30,7 @@ def rows_of(g):
         if m >= len(g["frames"]) or g["duration"] <= m * 60:
             break
         T = m * 60000
-        d = {k: 0.0 for k in FEATS}
+        d = {k: 0.0 for k in ALL}
         for pid, f in g["frames"][m].items():
             s = 1 if team[pid] == 100 else -1
             d["gold"] += s * f[6]; d["xp"] += s * f[5]
@@ -63,6 +65,11 @@ def rows_of(g):
 
 
 def main():
+    import sys
+    global FEATS
+    sim = "--sim" in sys.argv
+    if sim:
+        FEATS = ["gold", "xp", "dragons", "grubs", "heralds"]
     G = json.load(gzip.open(os.path.join(ROOT, "data", "stage6_full.json.gz"), "rt", encoding="utf-8"))
     rows = [r for g in G for r in rows_of(g)]
     import tools.fit_winprob as fw
@@ -88,9 +95,8 @@ def main():
                              "cv_accuracy": acc, "cv_logloss": ll, "base_cv_accuracy": bacc, "base_cv_logloss": bll}
         c = res["minutes"][m]
         print(f"{m:2d}분 n={len(rm):4d} 정확도 {acc:.3f} (골드·경험치만 {bacc:.3f}) 로그손실 {ll:.3f}/{bll:.3f} "
-              f"바론 {c['coef']['baron_buff']:+.2f}{c['ci95']['baron_buff']} 영혼 {c['coef']['soul']:+.2f} 장로 {c['coef']['elder_buff']:+.2f} "
-              f"용 {c['coef']['dragons']:+.2f} 포탑 {c['coef']['towers']:+.2f} 억제기 {c['coef']['inhib_down']:+.2f}")
-    json.dump(res, open(os.path.join(ROOT, "sim", "winprob_late.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+              + " ".join(f"{k} {v:+.2f}" for k, v in c["coef"].items()))
+    json.dump(res, open(os.path.join(ROOT, "sim", "winprob35.json" if sim else "winprob_late.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
 if __name__ == "__main__":

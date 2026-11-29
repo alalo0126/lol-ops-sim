@@ -14,6 +14,7 @@
   24~26 라인 미니언 먹기 탑/미드/봇
   27    대기(wait_s)
   28~35 이동: 아군 위/아래 정글 입구, 적 위/아래 정글 입구, 위/아래 강가 수풀, 용 둥지, 바론 둥지
+  36~37 후반 오브젝트 바론/장로(2026-11-29 후반 확장, Game(horizon>1200)일 때만 고를 수 있음. 예전 정책은 용 열을 복사해 늘림)
 부가 행동(와드): 없음 / 지금 노드 / 다음 도착 노드.  강타: 사용 / 아낌(캠프·카정·바위게일 때만 의미).
 마스크는 '불가능한 행동'만 가린다(3단계 원칙: 규칙 대신 비용).
 """
@@ -29,15 +30,17 @@ CAMP_KINDS = ["blue", "gromp", "wolves", "raptors", "red", "krugs"]
 LANES = ["top", "mid", "bot"]
 LANE_ROLE = {"top": "TOP", "mid": "MIDDLE", "bot": "BOTTOM"}
 OBJS = ["dragon", "grubs", "herald"]
+LATE_OBJS = ["baron", "elder"]
 TASK_KINDS = ["none", "camp", "gank", "cover", "objective", "recalling", "lanefarm", "wait", "move", "clearing", "ganking", "other"]
 
-A_CAMP, A_INVADE, A_SCUTTLE, A_GANK, A_COVER, A_OBJ, A_RECALL, A_FARM, A_WAIT, A_MOVE = 0, 6, 12, 14, 17, 20, 23, 24, 27, 28
-N_MAIN, N_WARD, N_SMITE = 36, 3, 2
+A_CAMP, A_INVADE, A_SCUTTLE, A_GANK, A_COVER, A_OBJ, A_RECALL, A_FARM, A_WAIT, A_MOVE, A_LATE = 0, 6, 12, 14, 17, 20, 23, 24, 27, 28, 36
+N_MAIN, N_WARD, N_SMITE = 38, 3, 2
 ACTION_NAMES = ([f"camp_{k}" for k in CAMP_KINDS] + [f"invade_{k}" for k in CAMP_KINDS] + ["scuttle_top", "scuttle_bot"]
                 + [f"gank_{l}" for l in LANES] + [f"cover_{l}" for l in LANES] + [f"obj_{o}" for o in OBJS] + ["recall"]
                 + [f"lanefarm_{l}" for l in LANES] + ["wait"]
                 + ["move_own_top_entrance", "move_own_bot_entrance", "move_enemy_top_entrance", "move_enemy_bot_entrance",
-                   "move_river_top_brush", "move_river_bot_brush", "move_dragon_pit", "move_baron_pit"])
+                   "move_river_top_brush", "move_river_bot_brush", "move_dragon_pit", "move_baron_pit"]
+                + [f"obj_{o}" for o in LATE_OBJS])
 assert len(ACTION_NAMES) == N_MAIN
 
 
@@ -172,6 +175,8 @@ class AgentJungler(JunglerBot):
     def action_target(self, a):
         g, c = self.g, self.c
         me, en = SIDE[c.team], SIDE[300 - c.team]
+        if a >= A_LATE:
+            return g.objectives[LATE_OBJS[a - A_LATE]]["node"]
         if a < A_INVADE:
             return f"{me}_{CAMP_KINDS[a - A_CAMP]}"
         if a < A_SCUTTLE:
@@ -207,6 +212,8 @@ class AgentJungler(JunglerBot):
         for i, n in enumerate(self.moves):
             if n == c.node:
                 m[A_MOVE + i] = False
+        for i, o in enumerate(LATE_OBJS):
+            m[A_LATE + i] = o in g.objectives and g.objectives[o]["alive"]
         mw = np.array([True, c.ward_charges > 0, c.ward_charges > 0])
         ms = np.array([c.smite_charges > 0, True])
         return m, mw, ms
@@ -250,7 +257,9 @@ class AgentJungler(JunglerBot):
     def execute(self, a):
         g, c = self.g, self.c
         node = self.action_target(a)
-        if a < A_GANK:
+        if a >= A_LATE:
+            self.go("objective", node, name=LATE_OBJS[a - A_LATE])
+        elif a < A_GANK:
             self.go("camp", node, camp=node, invade=A_INVADE <= a < A_SCUTTLE)
         elif a < A_COVER:
             self.go("gank", node, lane=LANES[a - A_GANK])
@@ -269,8 +278,12 @@ class AgentJungler(JunglerBot):
             self.go("move", node)
 
     def finish_episode(self):
-        """경기 끝(20:00): 마지막 결정 뒤 승률 변화를 보상에 더한다. 보상 합 = Φ(20분) − Φ(시작)."""
-        phi = self.wp.for_team(self.g, self.c.team)
+        """경기 끝(20:00): 마지막 결정 뒤 승률 변화를 보상에 더한다. 보상 합 = Φ(20분) − Φ(시작).
+        후반 확장(horizon>1200): 넥서스·항복으로 끝나면 Φ 대신 실제 승패(1/0), 35분 컷이면 그때 Φ."""
+        g = self.g
+        phi = self.wp.for_team(g, self.c.team)
+        if getattr(g, "ended", None) is not None:
+            phi = 1.0 if g.ended == self.c.team else 0.0
         if self.traj:
             self.traj[-1]["r"] += phi - self.last_phi
         self.last_phi = phi
@@ -295,8 +308,8 @@ class AgentJungler(JunglerBot):
         task_oh = np.zeros(len(TASK_KINDS))
         kind = c.task["kind"] if c.task else "none"
         task_oh[TASK_KINDS.index(kind) if kind in TASK_KINDS else TASK_KINDS.index("other")] = 1
-        cur_oh = np.zeros(N_MAIN)
-        if self.cur_action is not None and c.task:
+        cur_oh = np.zeros(A_LATE)      # 후반 행동(36·37)의 '지금 하는 중' 표시는 late_obs 끝에(예전 정책 입력 순서 유지)
+        if self.cur_action is not None and c.task and self.cur_action < A_LATE:
             cur_oh[self.cur_action] = 1
         # 아군 캠프(타이머는 안다고 봄)
         me, en = SIDE[T], SIDE[300 - T]
@@ -352,7 +365,29 @@ class AgentJungler(JunglerBot):
         ej_cs = g.enemy(c, "JUNGLE").jungle_cs
         extra = [min(1.0, (ej_cs - self.known_cs.get(cid, ej_cs)) / 16) for cid in enemy_cids]
         return np.concatenate([np.array(f, dtype=np.float32), node_oh, dest_oh, task_oh, cur_oh,
-                               np.array(extra, dtype=np.float32)]).astype(np.float32)
+                               np.array(extra, dtype=np.float32), np.array(self.late_obs(), dtype=np.float32)]).astype(np.float32)
+
+    def late_obs(self):
+        """후반 확장 관측(20분 시뮬이면 0). 바론·장로 상태, 버프 남은 시간, 영혼, 억제기·넥서스, 살아 있는 인원(점수판)."""
+        g, c = self.g, self.c
+        L = getattr(g, "late", None)
+        if L is None:
+            return [0.0] * 22
+        T, E = c.team, 300 - c.team
+        f = []
+        for o in LATE_OBJS:
+            ob = g.objectives[o]
+            f += [1.0 if ob["alive"] else 0.0,
+                  min(1.0, max(0.0, ob["spawn_at"] - g.t) / 360) if ob["spawn_at"] is not None else 1.0,
+                  min(1.0, self.travel(ob["node"]) / 60), (g.obj_taken[o][T] - g.obj_taken[o][E]) / 2]
+        f += [max(0.0, L.buff_until[n][X] - g.t) / 180 for n in LATE_OBJS for X in (T, E)]
+        f += [1.0 if L.soul[T] else 0.0, 1.0 if L.soul[E] else 0.0,
+              len(L.inhib_down_at[T]) / 3, len(L.inhib_down_at[E]) / 3,
+              L.nexus[T][0] / 10, L.nexus[E][0] / 10,
+              sum(1 for m in g.champs if m.team == T and m.alive(g.t)) / 5,
+              sum(1 for m in g.champs if m.team == E and m.alive(g.t)) / 5]
+        f += [1.0 if self.cur_action == A_LATE + i and c.task else 0.0 for i in range(len(LATE_OBJS))]
+        return f
 
     def update_enemy_camps(self, cids, vis):
         """적 캠프 추정(실제 정글러가 아는 만큼):

@@ -1,18 +1,33 @@
-"""경기 한 판 돌리기: 한 팀 정글러는 학습 정글러(정책), 나머지 9명은 규칙 봇."""
+"""경기 한 판 돌리기: 한 팀 정글러는 학습 정글러(정책), 나머지 9명은 규칙 봇.
+
+환경 변수 SIM_HORIZON(초, 기본 1200)이 1200보다 크면 후반 확장 시뮬(sim/late.py)로 돌리고, 보상 승률은 sim/winprob35.json(1~32분),
+경기가 넥서스·항복으로 끝나면 실제 승패를 마지막 보상으로 쓴다(sim/agent.py finish_episode).
+"""
+import json
+import os
+
 import numpy as np
 
 from .agent import AgentJungler, N_MAIN
 from .game import Game
 from .winprob import WinProb
 
-_WP = None
+_WP = {}
+
+
+def horizon():
+    return int(os.environ.get("SIM_HORIZON", "1200"))
 
 
 def winprob():
-    global _WP
-    if _WP is None:
-        _WP = WinProb()
-    return _WP
+    h = horizon()
+    if h not in _WP:
+        if h > 1200:
+            from .data import ROOT
+            _WP[h] = WinProb(json.load(open(os.path.join(ROOT, "sim", "winprob35.json"), encoding="utf-8")))
+        else:
+            _WP[h] = WinProb()
+    return _WP[h]
 
 
 def jungler_stats(g, team):
@@ -36,6 +51,8 @@ def jungler_stats(g, team):
         "enemy_dragons": g.obj_taken["dragon"][300 - team],
         "first_clear_24_min": next((m for m in sorted(fr) if fr[m]["p"][c.pid]["jungle_cs"] >= 24), None),
         "team_gold_diff20": round(sum((1 if x.team == team else -1) * x.total_gold for x in g.champs)),
+        "minutes": round(g.t / 60, 2), "won": (float(g.ended == team) if g.ended is not None else float("nan")),
+        "barons": g.obj_taken.get("baron", {}).get(team, 0), "enemy_barons": g.obj_taken.get("baron", {}).get(300 - team, 0),
     }
 
 
@@ -52,7 +69,7 @@ def play(seed, agent_team, policy_fn=None, greedy=False, rules=None, opp_fn=None
         override = {agent_team: make}
     if opp_fn is not None:
         override = (override or {}) | {300 - agent_team: lambda g, c: AgentJungler(g, c, opp_fn, wp)}
-    g = Game(seed=seed, jungler_override=override, rules=rules).run()
+    g = Game(seed=seed, jungler_override=override, rules=rules, horizon=horizon()).run()
     out = {"seed": seed, "team": agent_team}
     if "bot" in holder:
         b = holder["bot"]
@@ -61,7 +78,7 @@ def play(seed, agent_team, policy_fn=None, greedy=False, rules=None, opp_fn=None
         out["counts"] = b.counts.copy()
         out["wards"] = b.ward_count
     else:
-        out["phi"] = wp.for_team(g, agent_team)
+        out["phi"] = (float(g.ended == agent_team) if g.ended is not None else wp.for_team(g, agent_team))
         out["counts"] = np.zeros(N_MAIN, dtype=int)
     out["stats"] = jungler_stats(g, agent_team)
     return out
