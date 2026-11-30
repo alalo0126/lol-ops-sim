@@ -32,6 +32,16 @@ ORDER = "IRON,BRONZE,SILVER,GOLD,PLATINUM,EMERALD,DIAMOND,MASTER"
 APEX = {"MASTER", "GRANDMASTER", "CHALLENGER"}
 
 
+BUILD = ""
+
+
+def client_build():
+    sys.path.insert(0, ROOT)
+    from tools.replay_track import DEFAULT_GAME_DIR, LCU, find_game_dir
+    v = (LCU(find_game_dir(DEFAULT_GAME_DIR)).get("/lol-replays/v1/configuration") or {}).get("gameVersion", "")
+    return ".".join(v.split(".")[:3])
+
+
 def save_json(path, obj, gz=False):
     tmp = path + ".tmp"
     opener = gzip.open if gz else open
@@ -161,6 +171,9 @@ def collect_seed(api, tier, seed, prefix_key, state, per_seed, target, seen):
         if vkey > prefix_key:
             rej[mid] = "newer_patch"
             continue
+        if BUILD and not info["gameVersion"].startswith(BUILD):
+            rej[mid] = "other_build"   # 같은 패치의 이전 핫픽스: 시드의 다음 경기로(더 옛 경기는 이전 빌드일 테니 멈춤)
+            return
         if any(p.get("gameEndedInEarlySurrender") for p in info["participants"]):
             rej[mid] = "remake"
             continue
@@ -197,9 +210,18 @@ def main():
     ap.add_argument("--max-pages", type=int, default=8, help="구간당 목록 페이지(205명/쪽)")
     ap.add_argument("--platform", default="kr")
     ap.add_argument("--probe", action="store_true")
-    ap.add_argument("--root", default="", help="저장 폴더(기본 data/tiers). 예: data/tiers_26.23 (패치별로 따로 둘 때)")
+    ap.add_argument("--root", default="", help="저장 폴더(기본 data/tiers). 예: data/tiers_26.23 (패치별로 따로 둘 때). "
+                                             "'auto'면 data/tiers_<빌드> (--build와 함께)")
+    ap.add_argument("--build", default="", help="gameVersion 빌드까지 맞출 때(리플레이용). 예: 16.23.841 또는 'client'"
+                                              "(롤 클라이언트에서 읽음). 핫픽스만 달라도 리플레이가 안 열려서 필요")
     args = ap.parse_args()
-    global OUT
+    global OUT, BUILD
+    if args.build == "client":
+        args.build = client_build()
+        print(f"클라이언트 빌드 {args.build}")
+    BUILD = args.build.rstrip(".") + "." if args.build else ""
+    if args.root == "auto":
+        args.root = os.path.join("data", f"tiers_{args.build}")
     if args.root:
         OUT = os.path.join(ROOT, args.root)
 
@@ -221,7 +243,7 @@ def main():
             print(f"[{tier}] 시드 후보 {len(seeds)}/{len(entries)}명 · 현재 {saved(tier)}/{args.target}판")
             if args.target > len(seeds) * args.per_seed:
                 print(f"  주의: 시드×{args.per_seed}판 < 목표. --min-games를 낮추거나 --max-pages를 늘리세요.")
-            patch = args.patch or state["patch"]
+            patch = args.patch or (f"{int(BUILD.split('.')[0]) + 10}.{BUILD.split('.')[1]}" if BUILD else state["patch"])
             if not patch and seeds:
                 ids = api.match_ids(seeds[0]["puuid"], count=1)
                 gv = api.match(ids[0])["info"]["gameVersion"] if ids else ""

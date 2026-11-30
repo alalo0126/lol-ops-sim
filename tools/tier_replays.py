@@ -94,7 +94,12 @@ def main():
                                                   "--count를 채운다(예: data/tiers, 26.22 골드 18판 + 26.23 2판)")
     args = ap.parse_args()
 
-    tier_dir = os.path.join(ROOT, args.root, args.tier.upper())
+    root = args.root
+    if root == "auto":   # collect_tiers --root auto --build client 와 같은 폴더: data/tiers_<클라이언트 빌드>
+        lcu0 = rt.LCU(rt.find_game_dir(args.game_dir))
+        v = (lcu0.get("/lol-replays/v1/configuration") or {}).get("gameVersion", "")
+        root = os.path.join("data", "tiers_" + ".".join(v.split(".")[:3]))
+    tier_dir = os.path.join(ROOT, root, args.tier.upper())
     if args.extra_from:
         prev = os.path.join(ROOT, args.extra_from, args.tier.upper(), "replay_tracks")
         done_prev = {n.split("_players.csv")[0] for n in os.listdir(prev) if n.endswith("_players.csv")} if os.path.isdir(prev) else set()
