@@ -18,7 +18,7 @@ ROAM_WARD = {"top": (["river_top_brush", "river_top_scuttle"], "top"), "bot": ([
 JUNGLE_SIDE = {(100, "top"): ["blue", "gromp", "wolves"], (100, "bot"): ["red", "krugs", "raptors"],
                (200, "top"): ["red", "krugs", "raptors"], (200, "bot"): ["blue", "gromp", "wolves"]}
 RIVER_WARD_NODE = {"top": ["river_top_brush"], "bot": ["river_bot_brush"], "mid": ["river_top_scuttle", "river_bot_scuttle"]}
-OBJ_LANE = {"dragon": "bot", "grubs": "top", "herald": "top"}
+OBJ_LANE = {"dragon": "bot", "grubs": "top", "herald": "top", "baron": "top", "elder": "bot"}
 
 
 class JunglerBot:
@@ -96,13 +96,17 @@ class JunglerBot:
         for role in ("TOP", "MIDDLE", "BOTTOM"):
             lane = g.enemy(c, role).lane
             node = g.lane_node(lane)
-            enemies = [e for e in g.champs if e.team != c.team and e.role != "JUNGLE" and e.lane == lane and e.alive(g.t) and e.node in (node, g.tower_node(lane, e.team))]
+            # 맵핵 금지: 적 포탑 앞 라이너는 우리 시야에 있을 때만 보이고, 체력은 마지막으로 본 값
+            vis = g.vision(c.team)
+            enemies = [e for e in g.champs if e.team != c.team and e.role != "JUNGLE" and e.lane == lane and e.alive(g.t)
+                       and e.node in (node, g.tower_node(lane, e.team)) and e.node in vis]
             if not enemies:
                 continue
-            t = min(enemies, key=lambda e: e.hp)
+            hp = {e.pid: g.known_hp(c.team, e) for e in enemies}
+            t = min(enemies, key=lambda e: hp[e.pid])
             tt = self.travel(node)
-            if t.hp < hp_threshold and tt <= max_travel and (best is None or t.hp < best[1]):
-                best = (lane, t.hp)
+            if hp[t.pid] < hp_threshold and tt <= max_travel and (best is None or hp[t.pid] < best[1]):
+                best = (lane, hp[t.pid])
         return best[0] if best else None
 
     def invade_target(self, own_best_travel):
@@ -130,13 +134,16 @@ class JunglerBot:
         g, c = self.g, self.c
         pj = g.p["jungler"]
         ej = g.enemy(c, "JUNGLE")
-        if ej.alive(g.t) and ej.task and ej.task.get("kind") == "objective" and ej.task.get("started") \
+        ob_seen = lambda name: g.objectives[name]["node"] in g.vision(c.team)
+        if ej.alive(g.t) and ej.task and ej.task.get("kind") == "objective" and ej.task.get("started") and ob_seen(ej.task["name"]) \
                 and self.travel(g.objectives[ej.task["name"]]["node"]) <= ej.busy_until - g.t and g.rng.random() < pj["contest_prob"]:
-            return ej.task["name"]     # 적이 오브젝트를 치는 중(시야·라이너 핑으로 안다고 봄)
+            return ej.task["name"]     # 적이 오브젝트를 치는 중이고 그 둥지가 우리 시야 안(맵핵 금지: 안 보이면 모름)
         node, seen_t = g.enemy_jgl_seen[c.team]
         if node is None or g.t - seen_t > pj["contest_seen_within_s"]:
             return self.setup_target()
         for name, ob in g.objectives.items():
+            if name in ("baron", "elder"):
+                continue   # 바론·장로는 적이 치는 걸 볼 때(위)나 시작 조건(late.can_start)으로만
             if ob["alive"] and g.map.hops(node, ob["node"]) <= pj["contest_hops"] \
                     and self.travel(ob["node"]) <= pj["contest_max_travel_s"] and g.rng.random() < pj["contest_prob"]:
                 return name
@@ -184,7 +191,7 @@ class JunglerBot:
         if task["kind"] == "camp":
             camp = g.camps[task["camp"]]
             return camp.alive or camp.spawn_at - g.t <= self.travel(camp.node) + 20
-        if task["kind"] == "objective":
+        if task["kind"] in ("objective", "defend"):
             return g.objectives[task["name"]]["alive"]
         return True
 
@@ -250,10 +257,19 @@ class JunglerBot:
         lane = self.gank_target(pj["gank_hp_threshold"], pj["gank_max_travel_s"]) if self.gank_ready() else None
         if lane:
             return ("gank", g.lane_node(lane), {"lane": lane})
-        live_obj = [n for n, ob in g.objectives.items() if ob["alive"]]
+        live_obj = [n for n, ob in g.objectives.items() if ob["alive"] and (not g.late or g.late.can_start(c, n))]
         if live_obj:
             name = min(live_obj, key=lambda n: self.travel(g.objectives[n]["node"]))
-            if g.rng.random() < pj.get("objective_go_prob_by", {}).get(name, pj["objective_go_prob"]):
+            prob = pj.get("objective_go_prob_by", {}).get(name, pj["objective_go_prob"])
+            if name == "dragon" and sum(g.obj_taken["dragon"].values()) > 0:
+                prob = pj.get("dragon_repeat_prob", prob)   # 두 번째 용부터(1단계 20분 용 판당 2.28)
+            if g.late and name == "dragon" and g.t >= g.p["late"]["group_after_s"]:
+                prob = g.p["late"]["dragon_go_prob"]
+            if name == "dragon" and sum(g.obj_taken["dragon"].values()) > 0 and pj.get("dragon_gold_coef"):
+                # 실제는 골드가 앞설 때 용을 침(reports/dragon_cost_notes.md: 첫 용 +0.24/천). 점수판으로 아는 팀 골드 차
+                gd = sum((1 if m.team == c.team else -1) * m.total_gold for m in g.champs) / 1000
+                prob = min(1.0, prob * math.exp(pj["dragon_gold_coef"] * gd))
+            if g.rng.random() < prob:
                 return ("objective", g.objectives[name]["node"], {"name": name})
         alive = [k for k in self.own_camps() if k.alive]
         target = self.invade_target(min((self.travel(k.node) for k in alive), default=None))
@@ -272,6 +288,13 @@ class JunglerBot:
     def arrive(self, task):
         g, c = self.g, self.c
         kind = task["kind"]
+        if kind == "defend":   # 적이 치는 바론·장로 앞: 끝날 때까지 머묾(강타 다툼은 game.finish_objective)
+            if g.objectives[task["name"]]["alive"] and g.t < task["until"]:
+                c.busy_until = task["until"]
+                task["until"] = g.t   # 다음 틱엔 작업을 끝낸다
+            else:
+                c.task = None
+            return
         if kind == "camp":
             camp = g.camps[task["camp"]]
             if camp.alive:
@@ -308,8 +331,14 @@ class JunglerBot:
             late = 0 if g.t < 840 else 1
             free = lambda a: a.alive(g.t) and a.role != "JUNGLE" and (not a.task or a.task.get("kind") == "roaming") \
                 and g.map.nodes[a.node]["kind"] != "fountain"
+            big = task["name"] in ("baron", "elder") or (g.late is not None and task["name"] == "dragon" and g.t >= g.p["late"]["group_after_s"])
+            pl = g.p["late"]["rally"] if big else None
             for a in g.champs:
                 if a.team != c.team or not free(a):
+                    continue
+                if big:   # 바론·장로: 멀리서도 모임(kk 기본값 '5명 모여')
+                    if g.map.travel_s(a.node, ob["node"], a.ms) <= pl["travel_s"] and g.rng.random() < pl["join_prob"]:
+                        helpers.append(a)
                     continue
                 if (a.lane == lane and a.node == g.lane_node(lane) and g.rng.random() < pr.get("adjacent_prob", [1.0, 1.0])[late]) or \
                         (g.map.travel_s(a.node, ob["node"], a.ms) <= pr["travel_s"] and g.rng.random() < pr["join_prob"][late]):
@@ -319,11 +348,37 @@ class JunglerBot:
                 h.task = {"kind": "helping", "until": g.t + dur}
                 g.move_to(h, ob["node"])
             # 적도 오브젝트를 보고 모인다(리플레이 10~20분 3명 이상 관여 킬 판당 11번, sim/game.py _group_fight가 교전)
+            seen_by_enemy = ob["node"] in g.vision(300 - c.team)   # 적 팀이 둥지를 볼 때만 모인다(맵핵 금지)
+            # 둥지가 안 보여도 정글러가 안 보이는 것·라인 우선권·소리로 알아채는 경우(sim/objective_risk.py로 맞춤)
+            seen_by_enemy = seen_by_enemy or g.rng.random() < pr.get("unseen_notice_prob", {}).get(task["name"], 0.0)
+            if big:
+                seen_by_enemy = (ob["node"] in g.vision(300 - c.team) or g.rng.random() < pl["notice_prob"]) \
+                    and g.late.respond(300 - c.team, "elder" if task["name"] == "dragon" else task["name"])
+            if big and g.late.respond(300 - c.team, "elder" if task["name"] == "dragon" else task["name"]):
+                # 적 정글러도 막으러 온다(리플레이 64판: 먼저 들어간 바론 시도 중 적 정글러 2,000 안 비슷 70%·뒤짐 60%·앞섬 32%,
+                # 이 대응이 없던 시뮬은 10~16%, sim/baron_attempts.py). 학습 정글러는 스스로 고르므로 규칙 봇만.
+                ej = g.enemy(c, "JUNGLE")
+                eb = g.bots.get(ej.pid)
+                if ej.alive(g.t) and type(eb) is JunglerBot and not (ej.task and ej.task.get("kind") in ("recalling", "objective")) \
+                        and g.map.nodes[ej.node]["kind"] != "fountain" \
+                        and g.map.travel_s(ej.node, ob["node"], ej.ms) <= pl["travel_s"] and g.rng.random() < pl["jungler_respond_prob"]:
+                    ej.task = {"kind": "defend", "node": ob["node"], "name": task["name"], "until": g.t + dur + pr["respond_hold_s"]}
+                    ej.last_decision = g.t
+                    ej.busy_until = g.t
+                    if ej.node != ob["node"]:
+                        g.move_to(ej, ob["node"])
             for a in g.champs:
-                if a.team != c.team and free(a) and g.map.travel_s(a.node, ob["node"], a.ms) <= pr["travel_s"] \
-                        and g.rng.random() < pr["respond_prob"][late]:
+                if seen_by_enemy and a.team != c.team and free(a) \
+                        and g.map.travel_s(a.node, ob["node"], a.ms) <= (pl["travel_s"] if big else pr["travel_s"]) \
+                        and g.rng.random() < (pl["respond_prob"] if big else pr["respond_prob"][late]):
                     a.task = {"kind": "helping", "until": g.t + dur + pr["respond_hold_s"]}
                     g.move_to(a, ob["node"])
+            if big:   # 진단용 기록(sim/baron_minute.py 등): 시작 때 모인 인원·막으러 온 인원
+                g.events.append({"t": g.t, "type": "big_start", "name": task["name"], "team": c.team, "pid": c.pid, "dur": dur,
+                                 "helpers": len(helpers), "seen": bool(seen_by_enemy),
+                                 "resp": sum(1 for a in g.champs if a.team != c.team and a.task and a.task.get("kind") in ("helping", "defend")
+                                             and a.task.get("until", 0) >= g.t + dur),
+                                 "foes_alive": sum(1 for a in g.champs if a.team != c.team and a.alive(g.t))})
             task.update(started=True, helpers=helpers)
             c.busy_until = g.t + dur
         elif kind == "gank":
@@ -369,6 +424,7 @@ class JunglerBot:
             next(x for x in g.champs if x.pid == pid).hp = hp
         for f in res.flash_used:
             f.flash_at = g.t + g.p["gank"]["flash_cooldown_s"]
+            g.note_flash(f)
         for v in res.deaths:
             g.kill(res.killer, v, res.assists)
         for v, k, a in res.trades:
@@ -389,7 +445,7 @@ class LanerBot:
         champ.ms = 335
         champ.spent = champ.item_gold = 500.0   # 시작 아이템(1단계: 1분 보유 골드 중앙 0)
         champ.ward_charges = 1
-        champ.ward_next = game.p["laner"]["ward_recharge_s"]
+        champ.ward_next = game.trinket()[1]
         lo, hi = game.p["laner"]["trade_every_s"]
         champ.next_trade = game.p["laner"]["lane_start_s"] + game.rng.uniform(lo, hi)
 
@@ -415,7 +471,7 @@ class LanerBot:
             c.support_wards = min(pr["max_charges"], c.support_wards + (pr["early"] if g.t < 600 else pr["late"]) / 60)
         if c.ward_charges < pl["ward_max_charges"] and g.t >= c.ward_next:
             c.ward_charges += 1
-            c.ward_next = g.t + pl["ward_recharge_s"]
+            c.ward_next = g.t + g.trinket()[1]
         if c.path:
             return
         if c.node not in (center, tower):
@@ -458,7 +514,7 @@ class LanerBot:
         if c.ward_charges > 0 and g.t - seen_t >= pl["unseen_ward_s"] and g.t >= pl["lane_start_s"]:
             spots = [n for n in RIVER_WARD_NODE[lane] if not any(w["team"] == c.team and w["node"] == n for w in g.wards)]
             if spots:
-                g.wards.append({"team": c.team, "node": spots[0], "until": g.t + pl["ward_duration_s"], "pid": c.pid})
+                g.place_ward(c, spots[0])
                 g.events.append({"t": g.t, "type": "ward", "pid": c.pid})
                 c.ward_charges -= 1
         # 기본: 받아먹기. CS·경험치는 웨이브가 도착할 때 라인에 서 있으면 sim/lanes.py가 준다
@@ -577,7 +633,7 @@ class LanerBot:
                 n = int(c.support_wards) if c.role == "UTILITY" else 0
                 n += 1 if c.ward_charges > 0 else 0
                 for _ in range(max(0, n)):
-                    g.wards.append({"team": c.team, "node": c.node, "until": g.t + pl["ward_duration_s"], "pid": c.pid})
+                    g.wards.append({"team": c.team, "node": c.node, "until": g.t + pl["ward_duration_s"], "pid": c.pid, "kind": "support"})
                     g.events.append({"t": g.t, "type": "ward", "pid": c.pid})
                 if c.ward_charges > 0:
                     c.ward_charges -= 1
@@ -644,7 +700,7 @@ class LanerBot:
             return False
         foes = [e for e in g.champs if e.team != c.team and (e.role == c.role or e.role == "JUNGLE")]
         lv = sum(e.level for e in foes) / len(foes) - c.level
-        items = (sum(e.item_gold for e in foes) / len(foes) - c.item_gold) / 1000
+        items = (sum(g.known_item_gold(c.team, e) for e in foes) / len(foes) - c.item_gold) / 1000   # 마지막으로 본 아이템
         return lv >= pl["behind_level"] or items >= pl["behind_item_k"]
 
     def should_retreat(self, center):

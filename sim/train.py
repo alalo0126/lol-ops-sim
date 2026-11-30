@@ -24,20 +24,28 @@ from .teacher import bc_grads
 OUT = os.path.join(ROOT, "models", "stage5")
 
 _policy = None
+_opp = None
 
 
 def _worker_init(obs_dim):
-    global _policy
+    global _policy, _opp
     _policy = Policy(obs_dim)
+    _opp = Policy(obs_dim)
 
 
 def _worker_run(args):
-    state, jobs, wseed = args
+    state, jobs, wseed, pool_states = args
     _policy.load(state)
     _policy.rng = np.random.default_rng(wseed)
+    _opp.rng = np.random.default_rng(wseed + 7)
     out = []
-    for seed, team in jobs:
-        r = play(seed, team, _policy.act)
+    for seed, team, opp in jobs:
+        opp_fn = None
+        if opp is not None:                     # 자기 대전: 상대 정글러는 정책 풀의 opp번 정책
+            _opp.load(pool_states[opp])
+            opp_fn = _opp.act
+        r = play(seed, team, _policy.act, opp_fn=opp_fn)
+        r["opp"] = opp
         traj = r.pop("traj")
         r["obs"] = np.array([t["obs"] for t in traj], dtype=np.float32)
         r["m"] = np.array([t["m"] for t in traj])
@@ -49,11 +57,19 @@ def _worker_run(args):
     return out
 
 
-def collect(pool, policy, seeds, workers, it):
-    jobs = [(s, 100 if s % 2 == 0 else 200) for s in seeds]
+def collect(pool, policy, seeds, workers, it, opp_pool=None, selfplay=0.0):
+    """opp_pool: 상대로 쓸 정책 상태 목록. 경기마다 selfplay 확률로 풀에서 상대를 고르고(최근 것일수록 자주), 나머지는 규칙 봇."""
+    rng = np.random.default_rng(it + 12345)
+    jobs = []
+    for s in seeds:
+        opp = None
+        if opp_pool and rng.random() < selfplay:
+            w = np.arange(1, len(opp_pool) + 1, dtype=float)
+            opp = int(rng.choice(len(opp_pool), p=w / w.sum()))
+        jobs.append((s, 100 if s % 2 == 0 else 200, opp))
     chunks = [jobs[i::workers] for i in range(workers)]
     state = policy.state()
-    res = pool.map(_worker_run, [(state, ch, it * 1000 + i) for i, ch in enumerate(chunks)])
+    res = pool.map(_worker_run, [(state, ch, it * 1000 + i, opp_pool or []) for i, ch in enumerate(chunks)])
     return [g for r in res for g in r]
 
 
@@ -135,7 +151,12 @@ def main():
     ap.add_argument("--out", default=OUT)
     ap.add_argument("--real", help="실제 정글러 행동 표본(sim/imitate.py가 만든 npz: X, M, A). 주면 PPO와 함께 모방 손실을 줄인다")
     ap.add_argument("--real-coef", dest="real_coef", type=float, default=1.0, help="모방 손실 기울기 배율")
+    ap.add_argument("--selfplay", type=float, default=0.0, help="상대 정글러를 정책 풀에서 고르는 경기 비율(나머지는 규칙 봇)")
+    ap.add_argument("--pool-every", dest="pool_every", type=int, default=10, help="이 반복마다 현재 정책을 상대 풀에 넣음")
+    ap.add_argument("--pool-size", dest="pool_size", type=int, default=8)
+    ap.add_argument("--horizon", type=int, default=1200, help="경기 길이 상한(초). 1200보다 크면 후반 확장(바론·장로·넥서스, 2100 = 35분)")
     cfg = ap.parse_args()
+    os.environ["SIM_HORIZON"] = str(cfg.horizon)     # 작업 프로세스가 물려받음(sim/rollout.py horizon())
     os.makedirs(cfg.out, exist_ok=True)
     real_path = cfg.real
     if cfg.real:
@@ -163,15 +184,18 @@ def main():
     new_log = not (cfg.resume and os.path.exists(log_path))
     logf = open(log_path, "w" if new_log else "a", newline="", encoding="utf-8")
     fields = ["iter", "games", "samples", "phi_mean", "cs10", "gold10", "k10", "d10", "dragons", "ganks", "invade_camps",
-              "lanefarm", "pg_loss", "v_loss", "entropy", "approx_kl", "clipfrac", "bc_loss", "bc_acc", "revived", "sec"]
+              "lanefarm", "phi_rule", "phi_self", "enemy_dragons", "minutes", "win", "barons", "enemy_barons", "pg_loss", "v_loss", "entropy", "approx_kl", "clipfrac", "bc_loss", "bc_acc", "revived", "sec"]
     w = csv.DictWriter(logf, fieldnames=fields)
     if new_log:
         w.writeheader()
+    opp_pool = [policy.state()] if cfg.selfplay > 0 else None
     with Pool(cfg.workers, initializer=_worker_init, initargs=(obs_dim,)) as pool:
         for it in range(start_it, start_it + cfg.iters):
             t0 = time.time()
             seeds = range(cfg.seed0 + it * cfg.games, cfg.seed0 + (it + 1) * cfg.games)
-            games = collect(pool, policy, seeds, cfg.workers, it)
+            games = collect(pool, policy, seeds, cfg.workers, it, opp_pool, cfg.selfplay)
+            if opp_pool is not None and it > start_it and (it - start_it) % cfg.pool_every == 0:
+                opp_pool = (opp_pool + [policy.state()])[-cfg.pool_size:]
             info, n = update(policy, opt_pi, opt_vf, games, cfg)
             if policy.floor > 0:
                 info["revived"] = revive_rare(policy, games)
@@ -179,7 +203,12 @@ def main():
             row = {"iter": it, "games": len(games), "samples": n, "phi_mean": round(float(np.mean([g["phi"] for g in games])), 4),
                    "cs10": st("cs10"), "gold10": round(st("gold10")), "k10": round(st("k10"), 2), "d10": round(st("d10"), 2),
                    "dragons": round(st("dragons"), 2), "ganks": round(st("ganks"), 2), "invade_camps": round(st("invade_camps"), 2),
-                   "lanefarm": round(st("lanefarm"), 2), **{k: round(v, 4) for k, v in info.items()}, "sec": round(time.time() - t0, 1)}
+                   "lanefarm": round(st("lanefarm"), 2),
+                   "phi_rule": round(float(np.mean([g["phi"] for g in games if g.get("opp") is None] or [np.nan])), 4),
+                   "phi_self": round(float(np.mean([g["phi"] for g in games if g.get("opp") is not None] or [np.nan])), 4),
+                   "enemy_dragons": round(st("enemy_dragons"), 2), "minutes": round(st("minutes"), 1),
+                   "win": round(float(np.nanmean([g["stats"]["won"] for g in games])), 3) if cfg.horizon > 1200 else "",
+                   "barons": round(st("barons"), 2), "enemy_barons": round(st("enemy_barons"), 2), **{k: round(v, 4) for k, v in info.items()}, "sec": round(time.time() - t0, 1)}
             w.writerow(row)
             logf.flush()
             policy.save(latest)
@@ -187,7 +216,7 @@ def main():
                 policy.save(os.path.join(cfg.out, f"policy_{it:04d}.npz"))
             counts = np.sum([g["counts"] for g in games], axis=0)
             top = ", ".join(f"{ACTION_NAMES[i]} {c}" for i, c in sorted(enumerate(counts), key=lambda x: -x[1])[:6])
-            print(f"[{it}] Φ {row['phi_mean']:.3f} CS10 {row['cs10']:.1f} 골드10 {row['gold10']} K/D10 {row['k10']}/{row['d10']} "
+            print(f"[{it}] Φ {row['phi_mean']:.3f} (규칙 봇 상대 {row['phi_rule']:.3f} / 자기 대전 {row['phi_self']:.3f}, 적 용 {row['enemy_dragons']}) CS10 {row['cs10']:.1f} 골드10 {row['gold10']} K/D10 {row['k10']}/{row['d10']} "
                   f"드래곤 {row['dragons']} 되살림 {row.get('revived', 0)} 엔트로피 {row['entropy']:.2f} kl {row['approx_kl']:.3f} {row['sec']}s | {top}", flush=True)
     logf.close()
 

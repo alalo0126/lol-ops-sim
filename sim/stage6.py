@@ -35,7 +35,7 @@ CAT_ACTIONS = {
     "farm": list(range(A_CAMP, A_CAMP + 6)) + [A_SCUTTLE, A_SCUTTLE + 1] + [A_MOVE, A_MOVE + 1],
     "invade": list(range(A_INVADE, A_INVADE + 6)) + [A_MOVE + 2, A_MOVE + 3],
     "lane": list(range(A_GANK, A_GANK + 3)) + list(range(A_COVER, A_COVER + 3)) + list(range(A_FARM, A_FARM + 3)),
-    "objective": list(range(A_OBJ, A_OBJ + 3)) + [A_MOVE + 6, A_MOVE + 7],
+    "objective": list(range(A_OBJ, A_OBJ + 3)) + [A_MOVE + 6, A_MOVE + 7, N_MAIN - 2, N_MAIN - 1],
     "river": [A_MOVE + 4, A_MOVE + 5, A_WAIT],
     "recall": [A_RECALL],
 }
@@ -263,7 +263,7 @@ def _assign_camps(rm, team, minute, g, shift_s=0.0):
     return last_kill
 
 
-def reconstruct(rm, team, minute, policy_fn, wp, seed=0, rules=None, constrain=None, camp_shift_s=0.0):
+def reconstruct(rm, team, minute, policy_fn, wp, seed=0, rules=None, constrain=None, camp_shift_s=0.0, horizon=1200):
     """실제 경기 minute분 상태를 시뮬레이터로 옮긴 Game과 그 팀 학습 정글러를 돌려준다.
 
     constrain = (범주, 끝 시각): 끝 시각 전까지, 그 범주 행동을 한 번 끝낼 때까지 학습 정글러의 주 행동을 그 범주로 묶는다(반사실 실험).
@@ -295,7 +295,7 @@ def reconstruct(rm, team, minute, policy_fn, wp, seed=0, rules=None, constrain=N
         holder["bot"].cstate = state if constrain is not None else None
         return holder["bot"]
 
-    g = Game(seed=seed, rules=rules, jungler_override={team: make})
+    g = Game(seed=seed, rules=rules, jungler_override={team: make}, horizon=horizon)
     t = minute * 60
     g.t = t
     t_ms = t * 1000
@@ -305,7 +305,9 @@ def reconstruct(rm, team, minute, policy_fn, wp, seed=0, rules=None, constrain=N
     for c in g.champs:
         pid = rm.pid[(c.team, c.role)]
         f = rm.pf(minute, pid)
-        c.level, c.xp = f["level"], float(f["xp"])
+        # 19·20레벨은 탑 역할 퀘스트 보상(26.x, 1,000판 후반 탑 챔피언에만 나옴: 19레벨 최소 경험치 20,349인데 18레벨로 27,072도 있음).
+        # 시뮬은 18레벨까지라 18로 자름(후반 확장 7단계 단순화)
+        c.level, c.xp = min(18, f["level"]), float(f["xp"])
         c.earned = float(f["total_gold"] - 500)
         c.spent = float(f["total_gold"] - f["current_gold"])
         c.item_gold = c.spent - (g.rules.positions["jungle_item"]["cost"] if c.role == "JUNGLE" else 0)
@@ -322,8 +324,12 @@ def reconstruct(rm, team, minute, policy_fn, wp, seed=0, rules=None, constrain=N
         last_death = max((k[0] for k in rm.kills if k[0] <= t_ms and k[2] == pid), default=None)
         dead_for = 0.0
         if last_death is not None:
-            lv_then = rm.pf(min(minute, int(last_death // 60000)), pid)["level"]
-            dead_for = last_death / 1000 + cb["death_timer_s"][lv_then - 1] - t
+            lv_then = min(18, rm.pf(min(minute, int(last_death // 60000)), pid)["level"])
+            mult = 1.0
+            if g.late:   # 후반 부활 시간 증가(죽은 시각 기준)
+                d = g.p["late"]["death_timer"]
+                mult = 1.0 + (d["max_mult"] - 1.0) * min(1.0, max(0.0, (last_death / 60000 - d["start_min"]) / (d["max_at_min"] - d["start_min"])))
+            dead_for = last_death / 1000 + cb["death_timer_s"][lv_then - 1] * mult - t
         if dead_for > 0:
             c.dead_until = t + dead_for
             c.node = f"{SIDE[c.team]}_fountain"
@@ -364,6 +370,8 @@ def reconstruct(rm, team, minute, policy_fn, wp, seed=0, rules=None, constrain=N
     # 오브젝트
     t0 = t_ms
     for name, ob in g.objectives.items():
+        if name in ("baron", "elder"):
+            continue   # 후반 상태는 sim/stage6_late.py late_state
         kills = [e for e in rm.elite if ELITE_KEY.get(e[1]) == name and e[0] <= t0]
         for tm in (100, 200):
             n = sum(1 for e in kills if e[3] == tm)
@@ -393,6 +401,21 @@ def reconstruct(rm, team, minute, policy_fn, wp, seed=0, rules=None, constrain=N
             pn = nearest_node(prev["x"], prev["y"], nodes)
             if pn in vis:
                 g.enemy_jgl_seen[tm] = (pn, float(t - 60))
+    # 적 라이너·정글러의 '아는 상태'(맵핵 금지): 지금 보이는 적만 채운다. 안 보이면 체력 1·점멸 있음으로 가정
+    # 미드 상성은 실제 두 미드 챔피언으로(표에 없는 쌍이면 상성 몫 없음). Game이 처음에 뽑은 가짜 쌍을 덮어씀
+    from .game import MID_TABLE
+    mids = {c.team: c for c in g.champs if c.role == "MIDDLE"}
+    names = {c.team: rm.champ_of.get(c.pid, "") for c in mids.values()}
+    for T, c in mids.items():
+        c.champion = names[T]
+    key = "|".join(sorted((names[100], names[200])))
+    mm = g.p["lanes"].get("mid_matchup") or {}
+    if mm.get("enabled") and key in MID_TABLE and names[100] != names[200]:
+        gd = MID_TABLE[key]["gold_diff"] * (1 if key.split("|")[0] == names[100] else -1)
+        g.mid_matchup = {"blue_gold_edge": gd * mm["scale"], "until_s": mm["until_s"]}
+    else:
+        g.mid_matchup = None
+    g.update_intel()
     # 첫 결정에서 시작 승률을 잡도록 비워 둠
     bot = holder["bot"]
     return g, bot
@@ -413,7 +436,8 @@ def sim_window(g, team, t0, t1, cs0):
             kills_for += e["victim"] != j.pid
     elite = sum(1 for e in g.events if t0 < e["t"] <= t1 and e["type"] == "objective" and e["team"] == team
                 and (e["pid"] == j.pid or nodes[j.node]["kind"] == "epic"))
-    recalled = not died and any(t0 < e["t"] <= t1 and e["type"] == "recall" and e["pid"] == j.pid for e in g.events)
+    # 실제 쪽 recalled는 '살아서 상점 구매'(부활 뒤 구매 포함, 실제 귀환 범주의 20%)라 시뮬도 귀환 시작 또는 상점 구매로 센다
+    recalled = not died and any(t0 < e["t"] <= t1 and e["type"] in ("recall", "shop") and e["pid"] == j.pid for e in g.events)
     end = None if not j.alive(g.t) else (nodes[j.node]["x"], nodes[j.node]["y"])
     return {"end_xy": end, "cs_gain": j.jungle_cs - cs0, "elite": elite, "fights": fights, "recalled": recalled,
             "obj_live": None, "scuttle_near": j.node in ("river_top_scuttle", "river_bot_scuttle"),

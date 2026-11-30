@@ -18,6 +18,20 @@ SIDE = {100: "B", 200: "R"}
 GAME_END_S = 1200
 
 
+def _load_mid_table():
+    import json as _json
+    import os as _os
+    p = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "mid_matchups.json")
+    if not _os.path.exists(p):
+        return {}, [], []
+    t = _json.load(open(p, encoding="utf-8"))["table"]
+    keys = sorted(t)
+    return t, keys, [t[k].get("games", 1) for k in keys]
+
+
+MID_TABLE, MID_KEYS, MID_W = _load_mid_table()
+
+
 @dataclass
 class Champ:
     pid: int
@@ -72,6 +86,7 @@ class Champ:
     last_group: float = -999.0   # 마지막 무리 교전 시각
     support_wards: float = 0.0   # 서폿 아이템 와드 충전(실수)
     legendaries: int = 0         # 완성 아이템 수(아이템 골드 문턱으로 셈, params items.legendary_item_gold)
+    fight_bonus: float = 0.0     # 후반(sim/late.py): 바론·장로 버프·영혼이 주는 교전 로그오즈 보정
 
     def alive(self, now):
         return now >= self.dead_until
@@ -104,10 +119,14 @@ class Camp:
     first: bool = True
 
 
+RADIUS_VISION = True
+
+
 class Game:
-    def __init__(self, seed=0, cognition="challenger", rules=None, bot_classes=None, jungler_override=None):
+    def __init__(self, seed=0, cognition="challenger", rules=None, bot_classes=None, jungler_override=None, horizon=GAME_END_S):
         """jungler_override = {팀: (game, champ) → 봇}. 5단계 학습 정글러를 한 팀에만 넣을 때 쓴다."""
         from .bots import JunglerBot, LanerBot
+        self.horizon = horizon
         self.rules = rules or Rules()
         self.p = self.rules.params
         self.map = MapGraph(self.rules.map)
@@ -122,6 +141,11 @@ class Game:
         self.wave = {"top": 0.5, "mid": 0.5, "bot": 0.5}   # 블루 기준 웨이브 위치(0 = 블루 포탑)
         # 팀별로 적 정글러를 마지막으로 본 (노드, 인지된 시각)
         self.enemy_jgl_seen = {100: (None, -999.0), 200: (None, -999.0)}
+        self.radius_vision = RADIUS_VISION   # False면 예전 '같은 노드만' 시야(비교용)
+        self._vis_cache = {}
+        # 팀별로 적 챔피언을 마지막으로 본 상태(맵핵 금지 규칙, 공정 비교 설계 2장). pid → {t, node, hp, item_gold, flash_ready_at}
+        # 관측·봇 판단은 보이지 않는 적의 실제 체력·아이템·점멸 대신 이 값을 쓴다. 사망은 전체 알림이라 부활 후 체력 1로 갱신
+        self.intel = {100: {}, 200: {}}
         # 팀별 '새 정보' 카운터(적 정글러 발견, 킬, 오브젝트 생성). 3단계 결정 주기의 세 번째 조건
         self.info_version = {100: 0, 200: 0}
         # 정글러가 라인 미니언을 먹는 동안 그 라인 라이너는 수입이 없다(같은 웨이브를 나눠 먹지 않음)
@@ -132,6 +156,18 @@ class Game:
             for i, role in enumerate(ROLES):
                 c = Champ(pid=i + 1 + (0 if team == 100 else 5), team=team, role=role, node=f"{SIDE[team]}_fountain")
                 self.champs.append(c)
+        self.mid_matchup = None
+        mm = self.p["lanes"].get("mid_matchup") or {}
+        if mm.get("enabled") and MID_TABLE:
+            key = self.rng.choices(MID_KEYS, weights=MID_W)[0]
+            a, b = key.split("|")
+            if self.rng.random() < 0.5:
+                a, b = b, a
+            mids = {c.team: c for c in self.champs if c.role == "MIDDLE"}
+            mids[100].champion, mids[200].champion = a, b
+            # 블루 기준 10분 골드 차(표는 사전순 A 기준)
+            gd = MID_TABLE[key]["gold_diff"] * (1 if key.split("|")[0] == a else -1)
+            self.mid_matchup = {"blue_gold_edge": gd * mm["scale"], "until_s": mm["until_s"]}
         jb, lb = (bot_classes or (JunglerBot, LanerBot))
         override = jungler_override or {}
         self.bots = {c.pid: ((override.get(c.team) or jb)(self, c) if c.role == "JUNGLE" else lb(self, c)) for c in self.champs}
@@ -156,6 +192,12 @@ class Game:
         self.obj_taken = {"dragon": {100: 0, 200: 0}, "grubs": {100: 0, 200: 0}, "herald": {100: 0, 200: 0}}
         self.grub_stacks = {100: 0, 200: 0}   # 시뮬은 유충 3마리를 한 번에 잡는다
         self.herald_at = None                  # (처치 시각, 팀)
+        # 후반 확장(sim/late.py): horizon이 20분보다 길 때만. ended = 이긴 팀(넥서스·항복), None이면 진행 중
+        self.ended = None
+        self.late = None
+        if horizon > GAME_END_S:
+            from .late import Late
+            self.late = Late(self)
 
     # ------------------------------------------------------------------ 조회
     def ally(self, c, role):
@@ -191,7 +233,32 @@ class Game:
         return w if team == 100 else 1 - w
 
     def vision(self, team):
-        return team_vision(team, self.champs, self.wards, self.map.nodes, self.t)
+        # 한 틱 안에서는 같은 시야를 쓴다(1초 단위 근사, 반응 지연 0.4초보다 짧지 않음). 와드 설치·사망 때 비움
+        key = (team, self.t, len(self.wards))
+        hit = self._vis_cache.get(key)
+        if hit is not None:
+            return hit
+        vr = self.rules.vision if self.radius_vision else None
+        v = team_vision(team, self.champs, self.wards, self.map.nodes, self.t, pos=self.xy, rules=vr)
+        if len(self._vis_cache) > 8:
+            self._vis_cache.clear()
+        self._vis_cache[key] = v
+        return v
+
+    def trinket(self):
+        """장신구 와드 (지속 초, 재충전 초): 평균 챔피언 레벨로 [1, 18] 값 보간(rules/vision.json stealth_ward)."""
+        sw = self.rules.vision["stealth_ward"]["value"]
+        f = (sum(c.level for c in self.champs) / max(1, len(self.champs)) - 1) / 17 if self.champs else 0.0
+        lerp = lambda ab: ab[0] + (ab[1] - ab[0]) * f
+        return lerp(sw["duration_s"]), lerp(sw["recharge_s"])
+
+    def place_ward(self, c, node, duration=None):
+        """와드 설치. 장신구 와드는 한 명당 맵에 max_on_map_per_player개까지(넘으면 가장 오래된 것이 사라짐)."""
+        cap = self.rules.vision["stealth_ward"]["value"]["max_on_map_per_player"]
+        mine = [w for w in self.wards if w.get("pid") == c.pid and w["until"] > self.t and w.get("kind") != "support"]
+        if len(mine) >= cap:
+            self.wards.remove(min(mine, key=lambda w: w["until"]))
+        self.wards.append({"team": c.team, "node": node, "until": self.t + (duration or self.trinket()[0]), "pid": c.pid})
 
     # ------------------------------------------------------------------ 보상
     def give_xp(self, c, xp):
@@ -242,8 +309,11 @@ class Game:
         dist = value * (1 + (b["assist_share"] if assists else 0))
         victim.bounty = 0.0 if victim.bounty > 0 else victim.bounty - dist / b["death_gold_per_bounty"]
         died_at = victim.node
-        victim.dead_until = self.t + cb["death_timer_s"][victim.level - 1]
+        victim.dead_until = self.t + cb["death_timer_s"][victim.level - 1] * (self.late.death_mult() if self.late else 1.0)
         victim.path, victim.task, victim.hp = [], None, 1.0
+        self._vis_cache.clear()
+        rec = self.intel[300 - victim.team].setdefault(victim.pid, {"flash_ready_at": 0.0})
+        rec.update(t=self.t, node=f"{SIDE[victim.team]}_fountain", hp=1.0)   # 사망은 전체 알림, 부활하면 체력 가득
         victim.node = f"{SIDE[victim.team]}_fountain"
         victim.exposures = []
         victim.respawned = True
@@ -251,6 +321,34 @@ class Game:
         self.bump_info()
         self.events.append({"t": self.t, "type": "kill", "killer": killer.pid, "victim": victim.pid, "assists": [a.pid for a in assists],
                             "node": died_at})
+
+    # ------------------------------------------------------------------ 아는 정보(맵핵 금지)
+    def update_intel(self):
+        for team in (100, 200):
+            vis = self.vision(team)
+            known = self.intel[team]
+            for e in self.champs:
+                if e.team == team or not e.alive(self.t) or e.node not in vis:
+                    continue
+                rec = known.setdefault(e.pid, {"flash_ready_at": 0.0})
+                rec.update(t=self.t, node=e.node, hp=e.hp, item_gold=e.item_gold)
+
+    def note_flash(self, c):
+        """c가 점멸을 썼다. 그 자리를 보던 적 팀만 쿨을 안다(보이지 않으면 '있다고 가정'이 그대로)."""
+        team = 300 - c.team
+        if c.node in self.vision(team):
+            self.intel[team].setdefault(c.pid, {"flash_ready_at": 0.0})["flash_ready_at"] = c.flash_at
+
+    def known_hp(self, team, e):
+        if not e.alive(self.t):
+            return 0.0
+        return self.intel[team].get(e.pid, {}).get("hp", 1.0)
+
+    def known_flash_ready(self, team, e):
+        return self.t >= self.intel[team].get(e.pid, {}).get("flash_ready_at", 0.0)
+
+    def known_item_gold(self, team, e):
+        return self.intel[team].get(e.pid, {}).get("item_gold", 0.0)
 
     def bump_info(self, team=None):
         for tm in ((team,) if team else (100, 200)):
@@ -329,6 +427,7 @@ class Game:
     def _on_node(self, c):
         """노드에 닿을 때 적 시야 노출을 기록하고, 적이 알아채면 그 팀의 '마지막으로 본 정글러'를 갱신한다."""
         enemy_team = 300 - c.team
+        self._vis_cache.clear()   # 누군가 노드에 닿았으니 시야를 다시 계산
         if c.node not in self.vision(enemy_team):
             return
         dwell = self.p["cognition"]["node_dwell_radius"] / c.ms
@@ -442,9 +541,11 @@ class Game:
 
     # ------------------------------------------------------------------ 오브젝트
     def objective_time(self, c, name, helpers):
-        lv = max(self.avg_level(), {"dragon": 6, "grubs": 7, "herald": 9}[name])
+        lv = max(self.avg_level(), {"dragon": 6, "grubs": 7, "herald": 9, "baron": 11, "elder": 13}[name])
         o = self.rules.objectives
-        if name == "dragon":
+        if name in ("baron", "elder"):
+            hp = self.late.epic_hp(name, lv)
+        elif name == "dragon":
             hp = 3625 + 375 * (lv - 1)
         elif name == "grubs":
             hp = lerp_level(o["voidgrubs"]["stats_v26_1"]["hp_by_level"], lv) * 3
@@ -463,6 +564,14 @@ class Game:
         lose.busy_until = self.t
         return win is c
 
+    def _steal_prob(self, team):
+        """막으러 온 적 정글러가 둥지에 있을 때 바론·장로를 뺏길 확률. 치는 팀의 골드 상태별(앞섬/비슷/뒤짐).
+        실제 6,000판 분 프레임 근사로 맞춤(sim/baron_minute.py): 뒤진 팀 시도의 16%가 뺏김."""
+        sp = self.p["late"]["steal_prob"]
+        if not isinstance(sp, (list, tuple)):
+            return sp
+        return sp[("ahead", "even", "behind").index(self.late.state(team))]
+
     def finish_objective(self, c, name, helpers):
         ob = self.objectives[name]
         if not ob["alive"]:
@@ -477,15 +586,22 @@ class Game:
             if self.rng.random() < self.p["objective"]["contest_loser_death"]:
                 self.kill(c, rival, [])
             rival.task = None
+        elif name in ("baron", "elder") and self.late is not None and rival.alive(self.t) and rival.node == ob["node"] \
+                and self.rng.random() < self._steal_prob(c.team):
+            # 막으러 온 적 정글러의 강타 스틸(리플레이 64판, sim/baron_attempts.py로 맞춤)
+            c, helpers = rival, []
+            self.events.append({"t": self.t, "type": "steal", "name": name, "team": c.team})
         o = self.rules.objectives
         lv = self.avg_level()
         group = [c] + [h for h in helpers if h.alive(self.t)]
         # 에픽 몬스터가 때리는 피해: 함께 친 인원이 나눠 받는다(params objective.hp_loss_per_kill, 실제 받은 피해 회귀)
-        c.hp = max(0.05, c.hp - self.p["objective"]["hp_loss_per_kill"][name] / len(group))
+        c.hp = max(0.05, c.hp - self.p["objective"]["hp_loss_per_kill"].get(name, 0.3) / len(group))
         if name == "dragon":
             for m in group:
                 self.give_gold(m, o["drake"]["rewards"]["kill_gold"])
                 self.give_xp(m, lerp_level(o["drake"]["rewards"]["local_xp"], lv))
+        elif name in ("baron", "elder"):
+            pass   # 보상·버프는 sim/late.py on_kill
         elif name == "grubs":
             r = o["voidgrubs"]["rewards_each"]
             for m in group:
@@ -503,6 +619,8 @@ class Game:
             self.herald_at = (self.t, c.team)
         ob["alive"] = False
         ob["spawn_at"] = self.t + ob["respawn"] if ob["respawn"] else None
+        if self.late:
+            self.late.on_kill(c, name, group)
         self.events.append({"t": self.t, "type": "objective", "name": name, "team": c.team, "pid": c.pid, "people": len(group)})
         c.task = None
 
@@ -610,8 +728,28 @@ class Game:
                 m.task["until"] = m.busy_until
         for victim, killer, assists in res.deaths:
             self.kill(killer, victim, assists)
+        self._pit_fight(sides[100] + sides[200], res.winner)
         self.events.append({"t": self.t, "type": "skirmish", "node": j1.node, "winner": res.winner,
                             "sizes": [len(sides[100]), len(sides[200])], "deaths": len(res.deaths)})
+
+    def _pit_fight(self, fighters, winner):
+        """오브젝트를 치던 중 그 둥지에서 난 교전: 진 팀 정글러는 오브젝트를 놓치고, 이긴 팀 정글러가 살아서 교전에 있었으면 가져간다.
+        (2026-11-29 전에는 교전에서 져도 정글러가 살아 있으면 그대로 처치했음. 실제 1,000판은 팀 골드가 앞서야 용을 침: sim/dragon_timing.py)"""
+        if not self.p["objective"].get("fight_decides", False):
+            return
+        for c in self.champs:
+            if c.role != "JUNGLE" or c.team == winner or not c.task or c.task.get("kind") != "objective" or not c.task.get("started"):
+                continue
+            name = c.task["name"]
+            ob = self.objectives[name]
+            if not ob["alive"] or not any(f.node == ob["node"] for f in fighters):
+                continue
+            c.task = None
+            c.busy_until = self.t
+            wj = next((j for j in fighters if j.team == winner and j.role == "JUNGLE" and j.alive(self.t)), None)
+            if wj is not None:
+                self.events.append({"t": self.t, "type": "objective_flip", "name": name, "team": winner})
+                self.finish_objective(wj, name, [f for f in fighters if f.team == winner and f is not wj and f.alive(self.t)])
 
     def _group_fight(self):
         """여러 명이 모인 교전: 양 팀 합쳐 min_size명 이상이 radius 안(노드 좌표)에 모이면 초당 rate로 교전.
@@ -654,6 +792,7 @@ class Game:
                     m.task["until"] = m.busy_until
             for victim, killer, assists in res.deaths:
                 self.kill(killer, victim, assists)
+            self._pit_fight(near, res.winner)
             self.events.append({"t": self.t, "type": "group_fight", "node": seed.node, "winner": res.winner,
                                 "sizes": [len(sides[100]), len(sides[200])], "deaths": len(res.deaths)})
 
@@ -675,17 +814,22 @@ class Game:
             self._economy(c)
             self._finish_tasks(c)
             self._advance(c)
+        self._vis_cache.clear()
         self._skirmish()
         self._group_fight()
         self.lanes.tick()
+        if self.late:
+            self.late.tick()
+        self.update_intel()
         for c in self.champs:
             if c.alive(self.t):
                 self.bots[c.pid].tick()
         if self.t % 60 == 0:
             self.record_frame()
 
-    def run(self, until=GAME_END_S):
+    def run(self, until=None):
+        until = self.horizon if until is None else until
         self.record_frame()
-        while self.t < until:
+        while self.t < until and self.ended is None:
             self.step()
         return self

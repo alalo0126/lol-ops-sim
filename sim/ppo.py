@@ -71,6 +71,13 @@ class Policy:
 
     def load(self, st):
         self.pi = [st[f"pi{i}"] for i in range(len(self.pi))]
+        if self.pi[-1].shape[-1] < N_OUT:
+            # 후반 확장 전 정책(주 행동 36개): 바론·장로(36·37) 출력을 용(20) 출력 복사로 끼워 넣는다
+            from .agent import A_OBJ, A_LATE
+            W, b = np.array(self.pi[-2]), np.array(self.pi[-1])
+            add = N_OUT - W.shape[1]
+            self.pi[-2] = np.insert(W, [A_LATE] * add, np.repeat(W[:, [A_OBJ]], add, axis=1), axis=1)
+            self.pi[-1] = np.insert(b, [A_LATE] * add, np.repeat(b[[A_OBJ]], add))
         self.vf = [st[f"vf{i}"] for i in range(len(self.vf))]
         self.floor = float(st["floor"]) if "floor" in st else 0.0
         return self

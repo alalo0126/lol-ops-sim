@@ -1,0 +1,1393 @@
+{
+ "features": [
+  "gold",
+  "xp",
+  "dragons",
+  "grubs",
+  "heralds"
+ ],
+ "scale": {
+  "gold": 1000.0,
+  "xp": 1000.0
+ },
+ "matches": 1000,
+ "minutes": {
+  "1": {
+   "n": 1000,
+   "blue_win_rate": 0.483,
+   "intercept": -0.07103,
+   "coef": {
+    "gold": 0.75191,
+    "xp": -0.17186,
+    "dragons": 0.0,
+    "grubs": 0.0,
+    "heralds": 0.0
+   },
+   "ci95": {
+    "gold": [
+     0.031,
+     1.473
+    ],
+    "xp": [
+     -1.809,
+     1.465
+    ],
+    "dragons": [
+     -1.96,
+     1.96
+    ],
+    "grubs": [
+     -1.96,
+     1.96
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 0,
+    "grubs": 0,
+    "heralds": 0
+   },
+   "cv_accuracy": 0.518,
+   "cv_logloss": 0.6936,
+   "base_cv_accuracy": 0.518,
+   "base_cv_logloss": 0.6936
+  },
+  "2": {
+   "n": 1000,
+   "blue_win_rate": 0.483,
+   "intercept": -0.08627,
+   "coef": {
+    "gold": 0.56149,
+    "xp": 0.24218,
+    "dragons": 0.0,
+    "grubs": 0.0,
+    "heralds": 0.0
+   },
+   "ci95": {
+    "gold": [
+     0.207,
+     0.916
+    ],
+    "xp": [
+     -0.223,
+     0.707
+    ],
+    "dragons": [
+     -1.96,
+     1.96
+    ],
+    "grubs": [
+     -1.96,
+     1.96
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 0,
+    "grubs": 0,
+    "heralds": 0
+   },
+   "cv_accuracy": 0.558,
+   "cv_logloss": 0.6866,
+   "base_cv_accuracy": 0.558,
+   "base_cv_logloss": 0.6866
+  },
+  "3": {
+   "n": 1000,
+   "blue_win_rate": 0.483,
+   "intercept": -0.07498,
+   "coef": {
+    "gold": 0.64899,
+    "xp": 0.38907,
+    "dragons": 0.0,
+    "grubs": 0.0,
+    "heralds": 0.0
+   },
+   "ci95": {
+    "gold": [
+     0.421,
+     0.877
+    ],
+    "xp": [
+     0.018,
+     0.76
+    ],
+    "dragons": [
+     -1.96,
+     1.96
+    ],
+    "grubs": [
+     -1.96,
+     1.96
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 0,
+    "grubs": 0,
+    "heralds": 0
+   },
+   "cv_accuracy": 0.611,
+   "cv_logloss": 0.6631,
+   "base_cv_accuracy": 0.611,
+   "base_cv_logloss": 0.6631
+  },
+  "4": {
+   "n": 999,
+   "blue_win_rate": 0.4835,
+   "intercept": -0.08891,
+   "coef": {
+    "gold": 0.63966,
+    "xp": 0.33142,
+    "dragons": 0.0,
+    "grubs": 0.0,
+    "heralds": 0.0
+   },
+   "ci95": {
+    "gold": [
+     0.439,
+     0.841
+    ],
+    "xp": [
+     0.021,
+     0.642
+    ],
+    "dragons": [
+     -1.96,
+     1.96
+    ],
+    "grubs": [
+     -1.96,
+     1.96
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 0,
+    "grubs": 0,
+    "heralds": 0
+   },
+   "cv_accuracy": 0.6266,
+   "cv_logloss": 0.6398,
+   "base_cv_accuracy": 0.6266,
+   "base_cv_logloss": 0.6398
+  },
+  "5": {
+   "n": 998,
+   "blue_win_rate": 0.483,
+   "intercept": -0.07811,
+   "coef": {
+    "gold": 0.58914,
+    "xp": 0.30894,
+    "dragons": 0.0,
+    "grubs": 0.0,
+    "heralds": 0.0
+   },
+   "ci95": {
+    "gold": [
+     0.408,
+     0.77
+    ],
+    "xp": [
+     0.025,
+     0.593
+    ],
+    "dragons": [
+     -1.96,
+     1.96
+    ],
+    "grubs": [
+     -1.96,
+     1.96
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 0,
+    "grubs": 0,
+    "heralds": 0
+   },
+   "cv_accuracy": 0.6493,
+   "cv_logloss": 0.6275,
+   "base_cv_accuracy": 0.6493,
+   "base_cv_logloss": 0.6275
+  },
+  "6": {
+   "n": 996,
+   "blue_win_rate": 0.4829,
+   "intercept": -0.03406,
+   "coef": {
+    "gold": 0.50435,
+    "xp": 0.31588,
+    "dragons": 0.61857,
+    "grubs": 0.0,
+    "heralds": 0.0
+   },
+   "ci95": {
+    "gold": [
+     0.343,
+     0.666
+    ],
+    "xp": [
+     0.072,
+     0.559
+    ],
+    "dragons": [
+     0.209,
+     1.028
+    ],
+    "grubs": [
+     -1.96,
+     1.96
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 116,
+    "grubs": 0,
+    "heralds": 0
+   },
+   "cv_accuracy": 0.6496,
+   "cv_logloss": 0.6087,
+   "base_cv_accuracy": 0.6576,
+   "base_cv_logloss": 0.6132
+  },
+  "7": {
+   "n": 996,
+   "blue_win_rate": 0.4829,
+   "intercept": -0.00239,
+   "coef": {
+    "gold": 0.54405,
+    "xp": 0.21628,
+    "dragons": 0.54086,
+    "grubs": 0.0,
+    "heralds": 0.0
+   },
+   "ci95": {
+    "gold": [
+     0.386,
+     0.702
+    ],
+    "xp": [
+     -0.008,
+     0.441
+    ],
+    "dragons": [
+     0.292,
+     0.789
+    ],
+    "grubs": [
+     -1.96,
+     1.96
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 343,
+    "grubs": 0,
+    "heralds": 0
+   },
+   "cv_accuracy": 0.6898,
+   "cv_logloss": 0.5799,
+   "base_cv_accuracy": 0.6767,
+   "base_cv_logloss": 0.5884
+  },
+  "8": {
+   "n": 996,
+   "blue_win_rate": 0.4829,
+   "intercept": -0.03557,
+   "coef": {
+    "gold": 0.46539,
+    "xp": 0.31589,
+    "dragons": 0.37193,
+    "grubs": 0.0,
+    "heralds": 0.0
+   },
+   "ci95": {
+    "gold": [
+     0.316,
+     0.615
+    ],
+    "xp": [
+     0.108,
+     0.524
+    ],
+    "dragons": [
+     0.156,
+     0.588
+    ],
+    "grubs": [
+     -1.96,
+     1.96
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 455,
+    "grubs": 0,
+    "heralds": 0
+   },
+   "cv_accuracy": 0.6968,
+   "cv_logloss": 0.5666,
+   "base_cv_accuracy": 0.6988,
+   "base_cv_logloss": 0.571
+  },
+  "9": {
+   "n": 995,
+   "blue_win_rate": 0.4834,
+   "intercept": -0.0624,
+   "coef": {
+    "gold": 0.41754,
+    "xp": 0.26142,
+    "dragons": 0.36526,
+    "grubs": 0.09917,
+    "heralds": 0.0
+   },
+   "ci95": {
+    "gold": [
+     0.275,
+     0.56
+    ],
+    "xp": [
+     0.071,
+     0.452
+    ],
+    "dragons": [
+     0.169,
+     0.562
+    ],
+    "grubs": [
+     0.03,
+     0.168
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 583,
+    "grubs": 763,
+    "heralds": 0
+   },
+   "cv_accuracy": 0.7106,
+   "cv_logloss": 0.5537,
+   "base_cv_accuracy": 0.7116,
+   "base_cv_logloss": 0.5613
+  },
+  "10": {
+   "n": 994,
+   "blue_win_rate": 0.4829,
+   "intercept": -0.06777,
+   "coef": {
+    "gold": 0.37696,
+    "xp": 0.30441,
+    "dragons": 0.33124,
+    "grubs": 0.09824,
+    "heralds": 0.0
+   },
+   "ci95": {
+    "gold": [
+     0.235,
+     0.519
+    ],
+    "xp": [
+     0.121,
+     0.488
+    ],
+    "dragons": [
+     0.144,
+     0.519
+    ],
+    "grubs": [
+     0.037,
+     0.16
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 682,
+    "grubs": 939,
+    "heralds": 0
+   },
+   "cv_accuracy": 0.7294,
+   "cv_logloss": 0.5288,
+   "base_cv_accuracy": 0.7072,
+   "base_cv_logloss": 0.5367
+  },
+  "11": {
+   "n": 994,
+   "blue_win_rate": 0.4829,
+   "intercept": -0.0428,
+   "coef": {
+    "gold": 0.28744,
+    "xp": 0.34277,
+    "dragons": 0.29192,
+    "grubs": 0.07979,
+    "heralds": 0.0
+   },
+   "ci95": {
+    "gold": [
+     0.146,
+     0.429
+    ],
+    "xp": [
+     0.168,
+     0.518
+    ],
+    "dragons": [
+     0.117,
+     0.467
+    ],
+    "grubs": [
+     0.019,
+     0.141
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 791,
+    "grubs": 982,
+    "heralds": 0
+   },
+   "cv_accuracy": 0.7435,
+   "cv_logloss": 0.5128,
+   "base_cv_accuracy": 0.7284,
+   "base_cv_logloss": 0.5191
+  },
+  "12": {
+   "n": 994,
+   "blue_win_rate": 0.4829,
+   "intercept": -0.05721,
+   "coef": {
+    "gold": 0.29067,
+    "xp": 0.23806,
+    "dragons": 0.22644,
+    "grubs": 0.07094,
+    "heralds": 0.0
+   },
+   "ci95": {
+    "gold": [
+     0.172,
+     0.41
+    ],
+    "xp": [
+     0.108,
+     0.368
+    ],
+    "dragons": [
+     0.075,
+     0.378
+    ],
+    "grubs": [
+     0.01,
+     0.132
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 841,
+    "grubs": 988,
+    "heralds": 0
+   },
+   "cv_accuracy": 0.7565,
+   "cv_logloss": 0.5022,
+   "base_cv_accuracy": 0.7495,
+   "base_cv_logloss": 0.5074
+  },
+  "13": {
+   "n": 994,
+   "blue_win_rate": 0.4829,
+   "intercept": -0.03281,
+   "coef": {
+    "gold": 0.2321,
+    "xp": 0.30108,
+    "dragons": 0.23925,
+    "grubs": 0.06375,
+    "heralds": 0.0
+   },
+   "ci95": {
+    "gold": [
+     0.116,
+     0.348
+    ],
+    "xp": [
+     0.17,
+     0.433
+    ],
+    "dragons": [
+     0.096,
+     0.382
+    ],
+    "grubs": [
+     0.001,
+     0.126
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 831,
+    "grubs": 991,
+    "heralds": 0
+   },
+   "cv_accuracy": 0.7706,
+   "cv_logloss": 0.4741,
+   "base_cv_accuracy": 0.7706,
+   "base_cv_logloss": 0.4791
+  },
+  "14": {
+   "n": 993,
+   "blue_win_rate": 0.4824,
+   "intercept": -0.03785,
+   "coef": {
+    "gold": 0.19024,
+    "xp": 0.34348,
+    "dragons": 0.2097,
+    "grubs": 0.0632,
+    "heralds": 0.0
+   },
+   "ci95": {
+    "gold": [
+     0.076,
+     0.304
+    ],
+    "xp": [
+     0.208,
+     0.479
+    ],
+    "dragons": [
+     0.074,
+     0.345
+    ],
+    "grubs": [
+     -0.001,
+     0.127
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 817,
+    "grubs": 990,
+    "heralds": 0
+   },
+   "cv_accuracy": 0.7795,
+   "cv_logloss": 0.4557,
+   "base_cv_accuracy": 0.7734,
+   "base_cv_logloss": 0.46
+  },
+  "15": {
+   "n": 993,
+   "blue_win_rate": 0.4824,
+   "intercept": 0.00065,
+   "coef": {
+    "gold": 0.21425,
+    "xp": 0.24417,
+    "dragons": 0.23584,
+    "grubs": 0.06967,
+    "heralds": 0.0
+   },
+   "ci95": {
+    "gold": [
+     0.106,
+     0.322
+    ],
+    "xp": [
+     0.121,
+     0.367
+    ],
+    "dragons": [
+     0.107,
+     0.365
+    ],
+    "grubs": [
+     0.006,
+     0.134
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 784,
+    "grubs": 993,
+    "heralds": 0
+   },
+   "cv_accuracy": 0.7976,
+   "cv_logloss": 0.4492,
+   "base_cv_accuracy": 0.7895,
+   "base_cv_logloss": 0.4558
+  },
+  "16": {
+   "n": 850,
+   "blue_win_rate": 0.4824,
+   "intercept": 0.01552,
+   "coef": {
+    "gold": 0.20369,
+    "xp": 0.25162,
+    "dragons": 0.19536,
+    "grubs": 0.05357,
+    "heralds": -0.10434
+   },
+   "ci95": {
+    "gold": [
+     0.097,
+     0.31
+    ],
+    "xp": [
+     0.132,
+     0.371
+    ],
+    "dragons": [
+     0.068,
+     0.323
+    ],
+    "grubs": [
+     -0.013,
+     0.12
+    ],
+    "heralds": [
+     -0.375,
+     0.167
+    ]
+   },
+   "nonzero": {
+    "dragons": 631,
+    "grubs": 850,
+    "heralds": 360
+   },
+   "cv_accuracy": 0.7812,
+   "cv_logloss": 0.4886,
+   "base_cv_accuracy": 0.78,
+   "base_cv_logloss": 0.4919
+  },
+  "17": {
+   "n": 829,
+   "blue_win_rate": 0.4837,
+   "intercept": 0.01699,
+   "coef": {
+    "gold": 0.18936,
+    "xp": 0.22667,
+    "dragons": 0.18437,
+    "grubs": 0.04767,
+    "heralds": 0.04732
+   },
+   "ci95": {
+    "gold": [
+     0.081,
+     0.298
+    ],
+    "xp": [
+     0.109,
+     0.344
+    ],
+    "dragons": [
+     0.059,
+     0.309
+    ],
+    "grubs": [
+     -0.021,
+     0.116
+    ],
+    "heralds": [
+     -0.168,
+     0.262
+    ]
+   },
+   "nonzero": {
+    "dragons": 592,
+    "grubs": 829,
+    "heralds": 635
+   },
+   "cv_accuracy": 0.7829,
+   "cv_logloss": 0.467,
+   "base_cv_accuracy": 0.772,
+   "base_cv_logloss": 0.4708
+  },
+  "18": {
+   "n": 819,
+   "blue_win_rate": 0.4847,
+   "intercept": 0.02056,
+   "coef": {
+    "gold": 0.1785,
+    "xp": 0.22066,
+    "dragons": 0.19557,
+    "grubs": 0.05225,
+    "heralds": 0.05842
+   },
+   "ci95": {
+    "gold": [
+     0.07,
+     0.287
+    ],
+    "xp": [
+     0.106,
+     0.336
+    ],
+    "dragons": [
+     0.072,
+     0.319
+    ],
+    "grubs": [
+     -0.019,
+     0.123
+    ],
+    "heralds": [
+     -0.154,
+     0.271
+    ]
+   },
+   "nonzero": {
+    "dragons": 591,
+    "grubs": 819,
+    "heralds": 737
+   },
+   "cv_accuracy": 0.7912,
+   "cv_logloss": 0.4443,
+   "base_cv_accuracy": 0.7827,
+   "base_cv_logloss": 0.4484
+  },
+  "19": {
+   "n": 770,
+   "blue_win_rate": 0.4935,
+   "intercept": 0.009,
+   "coef": {
+    "gold": 0.17178,
+    "xp": 0.21229,
+    "dragons": 0.19866,
+    "grubs": 0.04556,
+    "heralds": 0.0694
+   },
+   "ci95": {
+    "gold": [
+     0.065,
+     0.279
+    ],
+    "xp": [
+     0.099,
+     0.325
+    ],
+    "dragons": [
+     0.074,
+     0.324
+    ],
+    "grubs": [
+     -0.028,
+     0.12
+    ],
+    "heralds": [
+     -0.141,
+     0.28
+    ]
+   },
+   "nonzero": {
+    "dragons": 585,
+    "grubs": 770,
+    "heralds": 734
+   },
+   "cv_accuracy": 0.787,
+   "cv_logloss": 0.4428,
+   "base_cv_accuracy": 0.7909,
+   "base_cv_logloss": 0.4437
+  },
+  "20": {
+   "n": 735,
+   "blue_win_rate": 0.502,
+   "intercept": 0.0094,
+   "coef": {
+    "gold": 0.21065,
+    "xp": 0.16598,
+    "dragons": 0.13428,
+    "grubs": 0.03402,
+    "heralds": 0.03829
+   },
+   "ci95": {
+    "gold": [
+     0.105,
+     0.316
+    ],
+    "xp": [
+     0.059,
+     0.273
+    ],
+    "dragons": [
+     0.01,
+     0.259
+    ],
+    "grubs": [
+     -0.042,
+     0.11
+    ],
+    "heralds": [
+     -0.172,
+     0.248
+    ]
+   },
+   "nonzero": {
+    "dragons": 589,
+    "grubs": 735,
+    "heralds": 735
+   },
+   "cv_accuracy": 0.7878,
+   "cv_logloss": 0.4387,
+   "base_cv_accuracy": 0.7864,
+   "base_cv_logloss": 0.44
+  },
+  "21": {
+   "n": 696,
+   "blue_win_rate": 0.5057,
+   "intercept": 0.0314,
+   "coef": {
+    "gold": 0.21495,
+    "xp": 0.14169,
+    "dragons": 0.11751,
+    "grubs": 0.01712,
+    "heralds": 0.02312
+   },
+   "ci95": {
+    "gold": [
+     0.11,
+     0.32
+    ],
+    "xp": [
+     0.051,
+     0.232
+    ],
+    "dragons": [
+     -0.006,
+     0.241
+    ],
+    "grubs": [
+     -0.061,
+     0.096
+    ],
+    "heralds": [
+     -0.194,
+     0.24
+    ]
+   },
+   "nonzero": {
+    "dragons": 592,
+    "grubs": 696,
+    "heralds": 696
+   },
+   "cv_accuracy": 0.7931,
+   "cv_logloss": 0.4335,
+   "base_cv_accuracy": 0.8103,
+   "base_cv_logloss": 0.4311
+  },
+  "22": {
+   "n": 647,
+   "blue_win_rate": 0.507,
+   "intercept": 0.01809,
+   "coef": {
+    "gold": 0.22716,
+    "xp": 0.12652,
+    "dragons": 0.12758,
+    "grubs": 0.0089,
+    "heralds": 0.02559
+   },
+   "ci95": {
+    "gold": [
+     0.12,
+     0.335
+    ],
+    "xp": [
+     0.043,
+     0.21
+    ],
+    "dragons": [
+     0.004,
+     0.251
+    ],
+    "grubs": [
+     -0.073,
+     0.091
+    ],
+    "heralds": [
+     -0.205,
+     0.256
+    ]
+   },
+   "nonzero": {
+    "dragons": 573,
+    "grubs": 647,
+    "heralds": 647
+   },
+   "cv_accuracy": 0.7944,
+   "cv_logloss": 0.4135,
+   "base_cv_accuracy": 0.7944,
+   "base_cv_logloss": 0.4118
+  },
+  "23": {
+   "n": 587,
+   "blue_win_rate": 0.5009,
+   "intercept": -0.00579,
+   "coef": {
+    "gold": 0.19724,
+    "xp": 0.1377,
+    "dragons": 0.14529,
+    "grubs": 0.02106,
+    "heralds": 0.01078
+   },
+   "ci95": {
+    "gold": [
+     0.088,
+     0.307
+    ],
+    "xp": [
+     0.054,
+     0.222
+    ],
+    "dragons": [
+     0.017,
+     0.273
+    ],
+    "grubs": [
+     -0.066,
+     0.108
+    ],
+    "heralds": [
+     -0.229,
+     0.25
+    ]
+   },
+   "nonzero": {
+    "dragons": 537,
+    "grubs": 587,
+    "heralds": 587
+   },
+   "cv_accuracy": 0.7956,
+   "cv_logloss": 0.4208,
+   "base_cv_accuracy": 0.7973,
+   "base_cv_logloss": 0.4165
+  },
+  "24": {
+   "n": 530,
+   "blue_win_rate": 0.5113,
+   "intercept": 0.01304,
+   "coef": {
+    "gold": 0.22278,
+    "xp": 0.10213,
+    "dragons": 0.12815,
+    "grubs": 0.01706,
+    "heralds": 0.03241
+   },
+   "ci95": {
+    "gold": [
+     0.111,
+     0.335
+    ],
+    "xp": [
+     0.019,
+     0.185
+    ],
+    "dragons": [
+     -0.002,
+     0.258
+    ],
+    "grubs": [
+     -0.074,
+     0.108
+    ],
+    "heralds": [
+     -0.215,
+     0.279
+    ]
+   },
+   "nonzero": {
+    "dragons": 473,
+    "grubs": 530,
+    "heralds": 530
+   },
+   "cv_accuracy": 0.8057,
+   "cv_logloss": 0.4201,
+   "base_cv_accuracy": 0.8019,
+   "base_cv_logloss": 0.4184
+  },
+  "25": {
+   "n": 463,
+   "blue_win_rate": 0.5097,
+   "intercept": 0.02626,
+   "coef": {
+    "gold": 0.264,
+    "xp": 0.06194,
+    "dragons": 0.14406,
+    "grubs": -0.00106,
+    "heralds": 0.0465
+   },
+   "ci95": {
+    "gold": [
+     0.151,
+     0.377
+    ],
+    "xp": [
+     -0.019,
+     0.142
+    ],
+    "dragons": [
+     0.015,
+     0.274
+    ],
+    "grubs": [
+     -0.095,
+     0.093
+    ],
+    "heralds": [
+     -0.208,
+     0.301
+    ]
+   },
+   "nonzero": {
+    "dragons": 403,
+    "grubs": 463,
+    "heralds": 463
+   },
+   "cv_accuracy": 0.7927,
+   "cv_logloss": 0.4408,
+   "base_cv_accuracy": 0.7948,
+   "base_cv_logloss": 0.4415
+  },
+  "26": {
+   "n": 399,
+   "blue_win_rate": 0.5088,
+   "intercept": 0.01103,
+   "coef": {
+    "gold": 0.29769,
+    "xp": 0.04462,
+    "dragons": 0.12289,
+    "grubs": -0.0043,
+    "heralds": 0.03109
+   },
+   "ci95": {
+    "gold": [
+     0.178,
+     0.417
+    ],
+    "xp": [
+     -0.037,
+     0.127
+    ],
+    "dragons": [
+     -0.013,
+     0.259
+    ],
+    "grubs": [
+     -0.104,
+     0.096
+    ],
+    "heralds": [
+     -0.238,
+     0.3
+    ]
+   },
+   "nonzero": {
+    "dragons": 337,
+    "grubs": 399,
+    "heralds": 399
+   },
+   "cv_accuracy": 0.7895,
+   "cv_logloss": 0.455,
+   "base_cv_accuracy": 0.8045,
+   "base_cv_logloss": 0.4525
+  },
+  "27": {
+   "n": 347,
+   "blue_win_rate": 0.5043,
+   "intercept": -0.04162,
+   "coef": {
+    "gold": 0.33214,
+    "xp": 0.02251,
+    "dragons": 0.13731,
+    "grubs": 0.00584,
+    "heralds": 0.09374
+   },
+   "ci95": {
+    "gold": [
+     0.205,
+     0.459
+    ],
+    "xp": [
+     -0.064,
+     0.109
+    ],
+    "dragons": [
+     -0.007,
+     0.282
+    ],
+    "grubs": [
+     -0.101,
+     0.113
+    ],
+    "heralds": [
+     -0.195,
+     0.383
+    ]
+   },
+   "nonzero": {
+    "dragons": 281,
+    "grubs": 347,
+    "heralds": 347
+   },
+   "cv_accuracy": 0.7608,
+   "cv_logloss": 0.4764,
+   "base_cv_accuracy": 0.781,
+   "base_cv_logloss": 0.4598
+  },
+  "28": {
+   "n": 292,
+   "blue_win_rate": 0.5137,
+   "intercept": -0.02529,
+   "coef": {
+    "gold": 0.34044,
+    "xp": 0.0138,
+    "dragons": 0.15062,
+    "grubs": 0.01698,
+    "heralds": 0.07556
+   },
+   "ci95": {
+    "gold": [
+     0.209,
+     0.472
+    ],
+    "xp": [
+     -0.074,
+     0.101
+    ],
+    "dragons": [
+     -0.001,
+     0.302
+    ],
+    "grubs": [
+     -0.098,
+     0.132
+    ],
+    "heralds": [
+     -0.233,
+     0.384
+    ]
+   },
+   "nonzero": {
+    "dragons": 232,
+    "grubs": 292,
+    "heralds": 292
+   },
+   "cv_accuracy": 0.7842,
+   "cv_logloss": 0.48,
+   "base_cv_accuracy": 0.7705,
+   "base_cv_logloss": 0.482
+  },
+  "29": {
+   "n": 245,
+   "blue_win_rate": 0.4898,
+   "intercept": -0.0842,
+   "coef": {
+    "gold": 0.34605,
+    "xp": 0.01693,
+    "dragons": 0.12095,
+    "grubs": 0.0427,
+    "heralds": 0.07999
+   },
+   "ci95": {
+    "gold": [
+     0.204,
+     0.488
+    ],
+    "xp": [
+     -0.073,
+     0.107
+    ],
+    "dragons": [
+     -0.045,
+     0.287
+    ],
+    "grubs": [
+     -0.084,
+     0.17
+    ],
+    "heralds": [
+     -0.262,
+     0.422
+    ]
+   },
+   "nonzero": {
+    "dragons": 198,
+    "grubs": 245,
+    "heralds": 245
+   },
+   "cv_accuracy": 0.7714,
+   "cv_logloss": 0.467,
+   "base_cv_accuracy": 0.7714,
+   "base_cv_logloss": 0.4622
+  },
+  "30": {
+   "n": 189,
+   "blue_win_rate": 0.5291,
+   "intercept": 0.02873,
+   "coef": {
+    "gold": 0.32824,
+    "xp": 0.01716,
+    "dragons": 0.11883,
+    "grubs": 0.08912,
+    "heralds": 0.06167
+   },
+   "ci95": {
+    "gold": [
+     0.174,
+     0.483
+    ],
+    "xp": [
+     -0.085,
+     0.12
+    ],
+    "dragons": [
+     -0.056,
+     0.294
+    ],
+    "grubs": [
+     -0.05,
+     0.228
+    ],
+    "heralds": [
+     -0.311,
+     0.434
+    ]
+   },
+   "nonzero": {
+    "dragons": 155,
+    "grubs": 189,
+    "heralds": 189
+   },
+   "cv_accuracy": 0.7619,
+   "cv_logloss": 0.4898,
+   "base_cv_accuracy": 0.7725,
+   "base_cv_logloss": 0.4858
+  },
+  "31": {
+   "n": 146,
+   "blue_win_rate": 0.5137,
+   "intercept": -0.04082,
+   "coef": {
+    "gold": 0.26374,
+    "xp": 0.05273,
+    "dragons": 0.10685,
+    "grubs": 0.12149,
+    "heralds": 0.06586
+   },
+   "ci95": {
+    "gold": [
+     0.106,
+     0.421
+    ],
+    "xp": [
+     -0.054,
+     0.16
+    ],
+    "dragons": [
+     -0.075,
+     0.289
+    ],
+    "grubs": [
+     -0.03,
+     0.273
+    ],
+    "heralds": [
+     -0.338,
+     0.47
+    ]
+   },
+   "nonzero": {
+    "dragons": 121,
+    "grubs": 146,
+    "heralds": 146
+   },
+   "cv_accuracy": 0.6986,
+   "cv_logloss": 0.5713,
+   "base_cv_accuracy": 0.7055,
+   "base_cv_logloss": 0.5363
+  },
+  "32": {
+   "n": 116,
+   "blue_win_rate": 0.5259,
+   "intercept": 0.02829,
+   "coef": {
+    "gold": 0.23984,
+    "xp": 0.05603,
+    "dragons": 0.12078,
+    "grubs": 0.11093,
+    "heralds": 0.02214
+   },
+   "ci95": {
+    "gold": [
+     0.06,
+     0.419
+    ],
+    "xp": [
+     -0.059,
+     0.171
+    ],
+    "dragons": [
+     -0.088,
+     0.33
+    ],
+    "grubs": [
+     -0.057,
+     0.279
+    ],
+    "heralds": [
+     -0.422,
+     0.466
+    ]
+   },
+   "nonzero": {
+    "dragons": 102,
+    "grubs": 116,
+    "heralds": 116
+   },
+   "cv_accuracy": 0.6983,
+   "cv_logloss": 0.5455,
+   "base_cv_accuracy": 0.7328,
+   "base_cv_logloss": 0.5365
+  }
+ },
+ "_doc": "분 m 시점 블루 승리 확률 = logistic(intercept + Σ coef·(블루−레드 차이 ÷ scale)). tools/fit_winprob_late.py, 전체 길이 1,000판. 33~35분은 표본 100 미만이라 뺌(32분 모델을 그대로 씀)."
+}

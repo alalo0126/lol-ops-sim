@@ -1,0 +1,2577 @@
+{
+ "features": [
+  "gold",
+  "xp",
+  "dragons",
+  "grubs",
+  "heralds",
+  "soul",
+  "baron_buff",
+  "elder_buff",
+  "towers",
+  "inhib_down"
+ ],
+ "scale": {
+  "gold": 1000.0,
+  "xp": 1000.0
+ },
+ "matches": 1000,
+ "minutes": {
+  "1": {
+   "n": 1000,
+   "blue_win_rate": 0.483,
+   "intercept": -0.07103,
+   "coef": {
+    "gold": 0.75191,
+    "xp": -0.17186,
+    "dragons": 0.0,
+    "grubs": 0.0,
+    "heralds": 0.0,
+    "soul": 0.0,
+    "baron_buff": 0.0,
+    "elder_buff": 0.0,
+    "towers": 0.0,
+    "inhib_down": 0.0
+   },
+   "ci95": {
+    "gold": [
+     0.031,
+     1.473
+    ],
+    "xp": [
+     -1.809,
+     1.465
+    ],
+    "dragons": [
+     -1.96,
+     1.96
+    ],
+    "grubs": [
+     -1.96,
+     1.96
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ],
+    "soul": [
+     -1.96,
+     1.96
+    ],
+    "baron_buff": [
+     -1.96,
+     1.96
+    ],
+    "elder_buff": [
+     -1.96,
+     1.96
+    ],
+    "towers": [
+     -1.96,
+     1.96
+    ],
+    "inhib_down": [
+     -1.96,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 0,
+    "grubs": 0,
+    "heralds": 0,
+    "soul": 0,
+    "baron_buff": 0,
+    "elder_buff": 0,
+    "towers": 0,
+    "inhib_down": 0
+   },
+   "cv_accuracy": 0.518,
+   "cv_logloss": 0.6936,
+   "base_cv_accuracy": 0.518,
+   "base_cv_logloss": 0.6936
+  },
+  "2": {
+   "n": 1000,
+   "blue_win_rate": 0.483,
+   "intercept": -0.08627,
+   "coef": {
+    "gold": 0.56149,
+    "xp": 0.24218,
+    "dragons": 0.0,
+    "grubs": 0.0,
+    "heralds": 0.0,
+    "soul": 0.0,
+    "baron_buff": 0.0,
+    "elder_buff": 0.0,
+    "towers": 0.0,
+    "inhib_down": 0.0
+   },
+   "ci95": {
+    "gold": [
+     0.207,
+     0.916
+    ],
+    "xp": [
+     -0.223,
+     0.707
+    ],
+    "dragons": [
+     -1.96,
+     1.96
+    ],
+    "grubs": [
+     -1.96,
+     1.96
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ],
+    "soul": [
+     -1.96,
+     1.96
+    ],
+    "baron_buff": [
+     -1.96,
+     1.96
+    ],
+    "elder_buff": [
+     -1.96,
+     1.96
+    ],
+    "towers": [
+     -1.96,
+     1.96
+    ],
+    "inhib_down": [
+     -1.96,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 0,
+    "grubs": 0,
+    "heralds": 0,
+    "soul": 0,
+    "baron_buff": 0,
+    "elder_buff": 0,
+    "towers": 0,
+    "inhib_down": 0
+   },
+   "cv_accuracy": 0.558,
+   "cv_logloss": 0.6866,
+   "base_cv_accuracy": 0.558,
+   "base_cv_logloss": 0.6866
+  },
+  "3": {
+   "n": 1000,
+   "blue_win_rate": 0.483,
+   "intercept": -0.07498,
+   "coef": {
+    "gold": 0.64899,
+    "xp": 0.38907,
+    "dragons": 0.0,
+    "grubs": 0.0,
+    "heralds": 0.0,
+    "soul": 0.0,
+    "baron_buff": 0.0,
+    "elder_buff": 0.0,
+    "towers": 0.0,
+    "inhib_down": 0.0
+   },
+   "ci95": {
+    "gold": [
+     0.421,
+     0.877
+    ],
+    "xp": [
+     0.018,
+     0.76
+    ],
+    "dragons": [
+     -1.96,
+     1.96
+    ],
+    "grubs": [
+     -1.96,
+     1.96
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ],
+    "soul": [
+     -1.96,
+     1.96
+    ],
+    "baron_buff": [
+     -1.96,
+     1.96
+    ],
+    "elder_buff": [
+     -1.96,
+     1.96
+    ],
+    "towers": [
+     -1.96,
+     1.96
+    ],
+    "inhib_down": [
+     -1.96,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 0,
+    "grubs": 0,
+    "heralds": 0,
+    "soul": 0,
+    "baron_buff": 0,
+    "elder_buff": 0,
+    "towers": 0,
+    "inhib_down": 0
+   },
+   "cv_accuracy": 0.611,
+   "cv_logloss": 0.6631,
+   "base_cv_accuracy": 0.611,
+   "base_cv_logloss": 0.6631
+  },
+  "4": {
+   "n": 999,
+   "blue_win_rate": 0.4835,
+   "intercept": -0.08891,
+   "coef": {
+    "gold": 0.63966,
+    "xp": 0.33142,
+    "dragons": 0.0,
+    "grubs": 0.0,
+    "heralds": 0.0,
+    "soul": 0.0,
+    "baron_buff": 0.0,
+    "elder_buff": 0.0,
+    "towers": 0.0,
+    "inhib_down": 0.0
+   },
+   "ci95": {
+    "gold": [
+     0.439,
+     0.841
+    ],
+    "xp": [
+     0.021,
+     0.642
+    ],
+    "dragons": [
+     -1.96,
+     1.96
+    ],
+    "grubs": [
+     -1.96,
+     1.96
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ],
+    "soul": [
+     -1.96,
+     1.96
+    ],
+    "baron_buff": [
+     -1.96,
+     1.96
+    ],
+    "elder_buff": [
+     -1.96,
+     1.96
+    ],
+    "towers": [
+     -1.96,
+     1.96
+    ],
+    "inhib_down": [
+     -1.96,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 0,
+    "grubs": 0,
+    "heralds": 0,
+    "soul": 0,
+    "baron_buff": 0,
+    "elder_buff": 0,
+    "towers": 0,
+    "inhib_down": 0
+   },
+   "cv_accuracy": 0.6266,
+   "cv_logloss": 0.6398,
+   "base_cv_accuracy": 0.6266,
+   "base_cv_logloss": 0.6398
+  },
+  "5": {
+   "n": 998,
+   "blue_win_rate": 0.483,
+   "intercept": -0.07811,
+   "coef": {
+    "gold": 0.58914,
+    "xp": 0.30894,
+    "dragons": 0.0,
+    "grubs": 0.0,
+    "heralds": 0.0,
+    "soul": 0.0,
+    "baron_buff": 0.0,
+    "elder_buff": 0.0,
+    "towers": 0.0,
+    "inhib_down": 0.0
+   },
+   "ci95": {
+    "gold": [
+     0.408,
+     0.77
+    ],
+    "xp": [
+     0.025,
+     0.593
+    ],
+    "dragons": [
+     -1.96,
+     1.96
+    ],
+    "grubs": [
+     -1.96,
+     1.96
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ],
+    "soul": [
+     -1.96,
+     1.96
+    ],
+    "baron_buff": [
+     -1.96,
+     1.96
+    ],
+    "elder_buff": [
+     -1.96,
+     1.96
+    ],
+    "towers": [
+     -1.96,
+     1.96
+    ],
+    "inhib_down": [
+     -1.96,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 0,
+    "grubs": 0,
+    "heralds": 0,
+    "soul": 0,
+    "baron_buff": 0,
+    "elder_buff": 0,
+    "towers": 0,
+    "inhib_down": 0
+   },
+   "cv_accuracy": 0.6493,
+   "cv_logloss": 0.6275,
+   "base_cv_accuracy": 0.6493,
+   "base_cv_logloss": 0.6275
+  },
+  "6": {
+   "n": 996,
+   "blue_win_rate": 0.4829,
+   "intercept": -0.03406,
+   "coef": {
+    "gold": 0.50435,
+    "xp": 0.31588,
+    "dragons": 0.61857,
+    "grubs": 0.0,
+    "heralds": 0.0,
+    "soul": 0.0,
+    "baron_buff": 0.0,
+    "elder_buff": 0.0,
+    "towers": 0.0,
+    "inhib_down": 0.0
+   },
+   "ci95": {
+    "gold": [
+     0.343,
+     0.666
+    ],
+    "xp": [
+     0.072,
+     0.559
+    ],
+    "dragons": [
+     0.209,
+     1.028
+    ],
+    "grubs": [
+     -1.96,
+     1.96
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ],
+    "soul": [
+     -1.96,
+     1.96
+    ],
+    "baron_buff": [
+     -1.96,
+     1.96
+    ],
+    "elder_buff": [
+     -1.96,
+     1.96
+    ],
+    "towers": [
+     -1.96,
+     1.96
+    ],
+    "inhib_down": [
+     -1.96,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 116,
+    "grubs": 0,
+    "heralds": 0,
+    "soul": 0,
+    "baron_buff": 0,
+    "elder_buff": 0,
+    "towers": 0,
+    "inhib_down": 0
+   },
+   "cv_accuracy": 0.6496,
+   "cv_logloss": 0.6087,
+   "base_cv_accuracy": 0.6576,
+   "base_cv_logloss": 0.6132
+  },
+  "7": {
+   "n": 996,
+   "blue_win_rate": 0.4829,
+   "intercept": -0.00239,
+   "coef": {
+    "gold": 0.54405,
+    "xp": 0.21628,
+    "dragons": 0.54086,
+    "grubs": 0.0,
+    "heralds": 0.0,
+    "soul": 0.0,
+    "baron_buff": 0.0,
+    "elder_buff": 0.0,
+    "towers": 0.0,
+    "inhib_down": 0.0
+   },
+   "ci95": {
+    "gold": [
+     0.386,
+     0.702
+    ],
+    "xp": [
+     -0.008,
+     0.441
+    ],
+    "dragons": [
+     0.292,
+     0.789
+    ],
+    "grubs": [
+     -1.96,
+     1.96
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ],
+    "soul": [
+     -1.96,
+     1.96
+    ],
+    "baron_buff": [
+     -1.96,
+     1.96
+    ],
+    "elder_buff": [
+     -1.96,
+     1.96
+    ],
+    "towers": [
+     -1.96,
+     1.96
+    ],
+    "inhib_down": [
+     -1.96,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 343,
+    "grubs": 0,
+    "heralds": 0,
+    "soul": 0,
+    "baron_buff": 0,
+    "elder_buff": 0,
+    "towers": 0,
+    "inhib_down": 0
+   },
+   "cv_accuracy": 0.6898,
+   "cv_logloss": 0.5799,
+   "base_cv_accuracy": 0.6767,
+   "base_cv_logloss": 0.5884
+  },
+  "8": {
+   "n": 996,
+   "blue_win_rate": 0.4829,
+   "intercept": -0.03557,
+   "coef": {
+    "gold": 0.46539,
+    "xp": 0.31589,
+    "dragons": 0.37193,
+    "grubs": 0.0,
+    "heralds": 0.0,
+    "soul": 0.0,
+    "baron_buff": 0.0,
+    "elder_buff": 0.0,
+    "towers": 0.01177,
+    "inhib_down": 0.0
+   },
+   "ci95": {
+    "gold": [
+     0.316,
+     0.615
+    ],
+    "xp": [
+     0.108,
+     0.524
+    ],
+    "dragons": [
+     0.156,
+     0.588
+    ],
+    "grubs": [
+     -1.96,
+     1.96
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ],
+    "soul": [
+     -1.96,
+     1.96
+    ],
+    "baron_buff": [
+     -1.96,
+     1.96
+    ],
+    "elder_buff": [
+     -1.96,
+     1.96
+    ],
+    "towers": [
+     -1.937,
+     1.96
+    ],
+    "inhib_down": [
+     -1.96,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 455,
+    "grubs": 0,
+    "heralds": 0,
+    "soul": 0,
+    "baron_buff": 0,
+    "elder_buff": 0,
+    "towers": 1,
+    "inhib_down": 0
+   },
+   "cv_accuracy": 0.6968,
+   "cv_logloss": 0.5666,
+   "base_cv_accuracy": 0.6988,
+   "base_cv_logloss": 0.571
+  },
+  "9": {
+   "n": 995,
+   "blue_win_rate": 0.4834,
+   "intercept": -0.06189,
+   "coef": {
+    "gold": 0.41908,
+    "xp": 0.26054,
+    "dragons": 0.36653,
+    "grubs": 0.09903,
+    "heralds": 0.0,
+    "soul": 0.0,
+    "baron_buff": 0.0,
+    "elder_buff": 0.0,
+    "towers": -0.69532,
+    "inhib_down": 0.0
+   },
+   "ci95": {
+    "gold": [
+     0.277,
+     0.561
+    ],
+    "xp": [
+     0.07,
+     0.451
+    ],
+    "dragons": [
+     0.17,
+     0.563
+    ],
+    "grubs": [
+     0.03,
+     0.168
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ],
+    "soul": [
+     -1.96,
+     1.96
+    ],
+    "baron_buff": [
+     -1.96,
+     1.96
+    ],
+    "elder_buff": [
+     -1.96,
+     1.96
+    ],
+    "towers": [
+     -2.456,
+     1.066
+    ],
+    "inhib_down": [
+     -1.96,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 583,
+    "grubs": 763,
+    "heralds": 0,
+    "soul": 0,
+    "baron_buff": 0,
+    "elder_buff": 0,
+    "towers": 2,
+    "inhib_down": 0
+   },
+   "cv_accuracy": 0.7116,
+   "cv_logloss": 0.5537,
+   "base_cv_accuracy": 0.7116,
+   "base_cv_logloss": 0.5613
+  },
+  "10": {
+   "n": 994,
+   "blue_win_rate": 0.4829,
+   "intercept": -0.06029,
+   "coef": {
+    "gold": 0.39092,
+    "xp": 0.30122,
+    "dragons": 0.33484,
+    "grubs": 0.09448,
+    "heralds": 0.0,
+    "soul": 0.0,
+    "baron_buff": 0.0,
+    "elder_buff": 0.0,
+    "towers": -1.01984,
+    "inhib_down": 0.0
+   },
+   "ci95": {
+    "gold": [
+     0.248,
+     0.534
+    ],
+    "xp": [
+     0.118,
+     0.485
+    ],
+    "dragons": [
+     0.147,
+     0.523
+    ],
+    "grubs": [
+     0.033,
+     0.156
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ],
+    "soul": [
+     -1.96,
+     1.96
+    ],
+    "baron_buff": [
+     -1.96,
+     1.96
+    ],
+    "elder_buff": [
+     -1.96,
+     1.96
+    ],
+    "towers": [
+     -2.132,
+     0.092
+    ],
+    "inhib_down": [
+     -1.96,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 682,
+    "grubs": 939,
+    "heralds": 0,
+    "soul": 0,
+    "baron_buff": 0,
+    "elder_buff": 0,
+    "towers": 14,
+    "inhib_down": 0
+   },
+   "cv_accuracy": 0.7294,
+   "cv_logloss": 0.5272,
+   "base_cv_accuracy": 0.7072,
+   "base_cv_logloss": 0.5367
+  },
+  "11": {
+   "n": 994,
+   "blue_win_rate": 0.4829,
+   "intercept": -0.04109,
+   "coef": {
+    "gold": 0.2906,
+    "xp": 0.3417,
+    "dragons": 0.29238,
+    "grubs": 0.07969,
+    "heralds": 0.0,
+    "soul": 0.0,
+    "baron_buff": 0.0,
+    "elder_buff": 0.0,
+    "towers": -0.08687,
+    "inhib_down": 0.0
+   },
+   "ci95": {
+    "gold": [
+     0.147,
+     0.434
+    ],
+    "xp": [
+     0.167,
+     0.517
+    ],
+    "dragons": [
+     0.117,
+     0.468
+    ],
+    "grubs": [
+     0.019,
+     0.14
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ],
+    "soul": [
+     -1.96,
+     1.96
+    ],
+    "baron_buff": [
+     -1.96,
+     1.96
+    ],
+    "elder_buff": [
+     -1.96,
+     1.96
+    ],
+    "towers": [
+     -0.778,
+     0.604
+    ],
+    "inhib_down": [
+     -1.96,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 791,
+    "grubs": 982,
+    "heralds": 0,
+    "soul": 0,
+    "baron_buff": 0,
+    "elder_buff": 0,
+    "towers": 63,
+    "inhib_down": 0
+   },
+   "cv_accuracy": 0.7425,
+   "cv_logloss": 0.5129,
+   "base_cv_accuracy": 0.7284,
+   "base_cv_logloss": 0.5191
+  },
+  "12": {
+   "n": 994,
+   "blue_win_rate": 0.4829,
+   "intercept": -0.05596,
+   "coef": {
+    "gold": 0.29575,
+    "xp": 0.23675,
+    "dragons": 0.22585,
+    "grubs": 0.07155,
+    "heralds": 0.0,
+    "soul": 0.0,
+    "baron_buff": 0.0,
+    "elder_buff": 0.0,
+    "towers": -0.05856,
+    "inhib_down": 0.0
+   },
+   "ci95": {
+    "gold": [
+     0.172,
+     0.42
+    ],
+    "xp": [
+     0.106,
+     0.367
+    ],
+    "dragons": [
+     0.074,
+     0.377
+    ],
+    "grubs": [
+     0.011,
+     0.132
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ],
+    "soul": [
+     -1.96,
+     1.96
+    ],
+    "baron_buff": [
+     -1.96,
+     1.96
+    ],
+    "elder_buff": [
+     -1.96,
+     1.96
+    ],
+    "towers": [
+     -0.452,
+     0.335
+    ],
+    "inhib_down": [
+     -1.96,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 841,
+    "grubs": 988,
+    "heralds": 0,
+    "soul": 0,
+    "baron_buff": 0,
+    "elder_buff": 0,
+    "towers": 202,
+    "inhib_down": 0
+   },
+   "cv_accuracy": 0.7555,
+   "cv_logloss": 0.5025,
+   "base_cv_accuracy": 0.7495,
+   "base_cv_logloss": 0.5074
+  },
+  "13": {
+   "n": 994,
+   "blue_win_rate": 0.4829,
+   "intercept": -0.02935,
+   "coef": {
+    "gold": 0.24888,
+    "xp": 0.29856,
+    "dragons": 0.23814,
+    "grubs": 0.06658,
+    "heralds": 0.0,
+    "soul": 0.0,
+    "baron_buff": 0.0,
+    "elder_buff": 0.0,
+    "towers": -0.10481,
+    "inhib_down": 0.0
+   },
+   "ci95": {
+    "gold": [
+     0.124,
+     0.374
+    ],
+    "xp": [
+     0.167,
+     0.43
+    ],
+    "dragons": [
+     0.095,
+     0.381
+    ],
+    "grubs": [
+     0.003,
+     0.13
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ],
+    "soul": [
+     -1.96,
+     1.96
+    ],
+    "baron_buff": [
+     -1.96,
+     1.96
+    ],
+    "elder_buff": [
+     -1.96,
+     1.96
+    ],
+    "towers": [
+     -0.39,
+     0.181
+    ],
+    "inhib_down": [
+     -1.96,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 831,
+    "grubs": 991,
+    "heralds": 0,
+    "soul": 0,
+    "baron_buff": 0,
+    "elder_buff": 0,
+    "towers": 391,
+    "inhib_down": 0
+   },
+   "cv_accuracy": 0.7676,
+   "cv_logloss": 0.4747,
+   "base_cv_accuracy": 0.7706,
+   "base_cv_logloss": 0.4791
+  },
+  "14": {
+   "n": 993,
+   "blue_win_rate": 0.4824,
+   "intercept": -0.03878,
+   "coef": {
+    "gold": 0.17833,
+    "xp": 0.34749,
+    "dragons": 0.20996,
+    "grubs": 0.0612,
+    "heralds": 0.0,
+    "soul": 0.0,
+    "baron_buff": 0.0,
+    "elder_buff": 0.0,
+    "towers": 0.04269,
+    "inhib_down": 0.00237
+   },
+   "ci95": {
+    "gold": [
+     0.046,
+     0.311
+    ],
+    "xp": [
+     0.21,
+     0.485
+    ],
+    "dragons": [
+     0.075,
+     0.345
+    ],
+    "grubs": [
+     -0.004,
+     0.126
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ],
+    "soul": [
+     -1.96,
+     1.96
+    ],
+    "baron_buff": [
+     -1.96,
+     1.96
+    ],
+    "elder_buff": [
+     -1.96,
+     1.96
+    ],
+    "towers": [
+     -0.198,
+     0.284
+    ],
+    "inhib_down": [
+     -1.955,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 817,
+    "grubs": 990,
+    "heralds": 0,
+    "soul": 0,
+    "baron_buff": 0,
+    "elder_buff": 0,
+    "towers": 568,
+    "inhib_down": 1
+   },
+   "cv_accuracy": 0.7774,
+   "cv_logloss": 0.4575,
+   "base_cv_accuracy": 0.7734,
+   "base_cv_logloss": 0.46
+  },
+  "15": {
+   "n": 993,
+   "blue_win_rate": 0.4824,
+   "intercept": 0.00213,
+   "coef": {
+    "gold": 0.20024,
+    "xp": 0.24895,
+    "dragons": 0.23672,
+    "grubs": 0.06799,
+    "heralds": 0.0,
+    "soul": 0.0,
+    "baron_buff": 0.0,
+    "elder_buff": 0.0,
+    "towers": 0.03738,
+    "inhib_down": 0.0013
+   },
+   "ci95": {
+    "gold": [
+     0.07,
+     0.331
+    ],
+    "xp": [
+     0.123,
+     0.375
+    ],
+    "dragons": [
+     0.108,
+     0.366
+    ],
+    "grubs": [
+     0.003,
+     0.133
+    ],
+    "heralds": [
+     -1.96,
+     1.96
+    ],
+    "soul": [
+     -1.96,
+     1.96
+    ],
+    "baron_buff": [
+     -1.96,
+     1.96
+    ],
+    "elder_buff": [
+     -1.96,
+     1.96
+    ],
+    "towers": [
+     -0.158,
+     0.233
+    ],
+    "inhib_down": [
+     -1.957,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 784,
+    "grubs": 993,
+    "heralds": 0,
+    "soul": 0,
+    "baron_buff": 0,
+    "elder_buff": 0,
+    "towers": 697,
+    "inhib_down": 1
+   },
+   "cv_accuracy": 0.7946,
+   "cv_logloss": 0.45,
+   "base_cv_accuracy": 0.7895,
+   "base_cv_logloss": 0.4558
+  },
+  "16": {
+   "n": 850,
+   "blue_win_rate": 0.4824,
+   "intercept": 0.01592,
+   "coef": {
+    "gold": 0.19242,
+    "xp": 0.25447,
+    "dragons": 0.1947,
+    "grubs": 0.05237,
+    "heralds": -0.10377,
+    "soul": 0.0,
+    "baron_buff": 0.0,
+    "elder_buff": 0.0,
+    "towers": 0.02617,
+    "inhib_down": 0.0
+   },
+   "ci95": {
+    "gold": [
+     0.063,
+     0.322
+    ],
+    "xp": [
+     0.134,
+     0.375
+    ],
+    "dragons": [
+     0.067,
+     0.322
+    ],
+    "grubs": [
+     -0.015,
+     0.119
+    ],
+    "heralds": [
+     -0.375,
+     0.167
+    ],
+    "soul": [
+     -1.96,
+     1.96
+    ],
+    "baron_buff": [
+     -1.96,
+     1.96
+    ],
+    "elder_buff": [
+     -1.96,
+     1.96
+    ],
+    "towers": [
+     -0.145,
+     0.197
+    ],
+    "inhib_down": [
+     -1.96,
+     1.96
+    ]
+   },
+   "nonzero": {
+    "dragons": 631,
+    "grubs": 850,
+    "heralds": 360,
+    "soul": 0,
+    "baron_buff": 0,
+    "elder_buff": 0,
+    "towers": 657,
+    "inhib_down": 0
+   },
+   "cv_accuracy": 0.7812,
+   "cv_logloss": 0.4895,
+   "base_cv_accuracy": 0.78,
+   "base_cv_logloss": 0.4919
+  },
+  "17": {
+   "n": 829,
+   "blue_win_rate": 0.4837,
+   "intercept": 0.01679,
+   "coef": {
+    "gold": 0.15909,
+    "xp": 0.23182,
+    "dragons": 0.18069,
+    "grubs": 0.04318,
+    "heralds": 0.04348,
+    "soul": 0.0,
+    "baron_buff": 0.0,
+    "elder_buff": 0.0,
+    "towers": 0.06782,
+    "inhib_down": 0.09416
+   },
+   "ci95": {
+    "gold": [
+     0.03,
+     0.288
+    ],
+    "xp": [
+     0.114,
+     0.35
+    ],
+    "dragons": [
+     0.055,
+     0.306
+    ],
+    "grubs": [
+     -0.026,
+     0.113
+    ],
+    "heralds": [
+     -0.172,
+     0.259
+    ],
+    "soul": [
+     -1.96,
+     1.96
+    ],
+    "baron_buff": [
+     -1.96,
+     1.96
+    ],
+    "elder_buff": [
+     -1.96,
+     1.96
+    ],
+    "towers": [
+     -0.09,
+     0.225
+    ],
+    "inhib_down": [
+     -1.783,
+     1.971
+    ]
+   },
+   "nonzero": {
+    "dragons": 592,
+    "grubs": 829,
+    "heralds": 635,
+    "soul": 0,
+    "baron_buff": 0,
+    "elder_buff": 0,
+    "towers": 678,
+    "inhib_down": 3
+   },
+   "cv_accuracy": 0.7793,
+   "cv_logloss": 0.4697,
+   "base_cv_accuracy": 0.772,
+   "base_cv_logloss": 0.4708
+  },
+  "18": {
+   "n": 819,
+   "blue_win_rate": 0.4847,
+   "intercept": 0.0203,
+   "coef": {
+    "gold": 0.13386,
+    "xp": 0.23158,
+    "dragons": 0.18896,
+    "grubs": 0.04621,
+    "heralds": 0.04177,
+    "soul": 0.0,
+    "baron_buff": 0.0,
+    "elder_buff": 0.0,
+    "towers": 0.09024,
+    "inhib_down": 0.35532
+   },
+   "ci95": {
+    "gold": [
+     0.002,
+     0.265
+    ],
+    "xp": [
+     0.115,
+     0.348
+    ],
+    "dragons": [
+     0.065,
+     0.313
+    ],
+    "grubs": [
+     -0.026,
+     0.118
+    ],
+    "heralds": [
+     -0.173,
+     0.256
+    ],
+    "soul": [
+     -1.96,
+     1.96
+    ],
+    "baron_buff": [
+     -1.96,
+     1.96
+    ],
+    "elder_buff": [
+     -1.96,
+     1.96
+    ],
+    "towers": [
+     -0.065,
+     0.246
+    ],
+    "inhib_down": [
+     -1.36,
+     2.071
+    ]
+   },
+   "nonzero": {
+    "dragons": 591,
+    "grubs": 819,
+    "heralds": 737,
+    "soul": 0,
+    "baron_buff": 0,
+    "elder_buff": 0,
+    "towers": 688,
+    "inhib_down": 13
+   },
+   "cv_accuracy": 0.7912,
+   "cv_logloss": 0.4444,
+   "base_cv_accuracy": 0.7827,
+   "base_cv_logloss": 0.4484
+  },
+  "19": {
+   "n": 770,
+   "blue_win_rate": 0.4935,
+   "intercept": 0.01008,
+   "coef": {
+    "gold": 0.16005,
+    "xp": 0.21496,
+    "dragons": 0.19695,
+    "grubs": 0.04366,
+    "heralds": 0.06334,
+    "soul": 0.0,
+    "baron_buff": 0.0,
+    "elder_buff": 0.0,
+    "towers": 0.02223,
+    "inhib_down": 0.26195
+   },
+   "ci95": {
+    "gold": [
+     0.028,
+     0.292
+    ],
+    "xp": [
+     0.101,
+     0.329
+    ],
+    "dragons": [
+     0.071,
+     0.323
+    ],
+    "grubs": [
+     -0.031,
+     0.119
+    ],
+    "heralds": [
+     -0.151,
+     0.277
+    ],
+    "soul": [
+     -1.96,
+     1.96
+    ],
+    "baron_buff": [
+     -1.96,
+     1.96
+    ],
+    "elder_buff": [
+     -1.96,
+     1.96
+    ],
+    "towers": [
+     -0.132,
+     0.176
+    ],
+    "inhib_down": [
+     -1.496,
+     2.02
+    ]
+   },
+   "nonzero": {
+    "dragons": 585,
+    "grubs": 770,
+    "heralds": 734,
+    "soul": 0,
+    "baron_buff": 0,
+    "elder_buff": 0,
+    "towers": 654,
+    "inhib_down": 9
+   },
+   "cv_accuracy": 0.7883,
+   "cv_logloss": 0.4435,
+   "base_cv_accuracy": 0.7909,
+   "base_cv_logloss": 0.4437
+  },
+  "20": {
+   "n": 735,
+   "blue_win_rate": 0.502,
+   "intercept": 0.00907,
+   "coef": {
+    "gold": 0.20344,
+    "xp": 0.16761,
+    "dragons": 0.13268,
+    "grubs": 0.03255,
+    "heralds": 0.03444,
+    "soul": 0.0,
+    "baron_buff": 0.0,
+    "elder_buff": 0.0,
+    "towers": 0.00969,
+    "inhib_down": 0.55241
+   },
+   "ci95": {
+    "gold": [
+     0.071,
+     0.336
+    ],
+    "xp": [
+     0.059,
+     0.276
+    ],
+    "dragons": [
+     0.007,
+     0.258
+    ],
+    "grubs": [
+     -0.044,
+     0.109
+    ],
+    "heralds": [
+     -0.179,
+     0.248
+    ],
+    "soul": [
+     -1.96,
+     1.96
+    ],
+    "baron_buff": [
+     -1.96,
+     1.96
+    ],
+    "elder_buff": [
+     -1.96,
+     1.96
+    ],
+    "towers": [
+     -0.144,
+     0.164
+    ],
+    "inhib_down": [
+     -1.015,
+     2.12
+    ]
+   },
+   "nonzero": {
+    "dragons": 589,
+    "grubs": 735,
+    "heralds": 735,
+    "soul": 0,
+    "baron_buff": 0,
+    "elder_buff": 0,
+    "towers": 626,
+    "inhib_down": 21
+   },
+   "cv_accuracy": 0.7823,
+   "cv_logloss": 0.4413,
+   "base_cv_accuracy": 0.7864,
+   "base_cv_logloss": 0.44
+  },
+  "21": {
+   "n": 696,
+   "blue_win_rate": 0.5057,
+   "intercept": 0.032,
+   "coef": {
+    "gold": 0.18889,
+    "xp": 0.15363,
+    "dragons": 0.11008,
+    "grubs": 0.01354,
+    "heralds": 0.00942,
+    "soul": 0.0,
+    "baron_buff": -0.07356,
+    "elder_buff": 0.0,
+    "towers": 0.0372,
+    "inhib_down": 0.6306
+   },
+   "ci95": {
+    "gold": [
+     0.056,
+     0.322
+    ],
+    "xp": [
+     0.048,
+     0.259
+    ],
+    "dragons": [
+     -0.016,
+     0.236
+    ],
+    "grubs": [
+     -0.066,
+     0.093
+    ],
+    "heralds": [
+     -0.213,
+     0.232
+    ],
+    "soul": [
+     -1.96,
+     1.96
+    ],
+    "baron_buff": [
+     -0.68,
+     0.533
+    ],
+    "elder_buff": [
+     -1.96,
+     1.96
+    ],
+    "towers": [
+     -0.115,
+     0.189
+    ],
+    "inhib_down": [
+     -0.887,
+     2.148
+    ]
+   },
+   "nonzero": {
+    "dragons": 592,
+    "grubs": 696,
+    "heralds": 696,
+    "soul": 0,
+    "baron_buff": 147,
+    "elder_buff": 0,
+    "towers": 595,
+    "inhib_down": 28
+   },
+   "cv_accuracy": 0.8003,
+   "cv_logloss": 0.436,
+   "base_cv_accuracy": 0.8103,
+   "base_cv_logloss": 0.4311
+  },
+  "22": {
+   "n": 647,
+   "blue_win_rate": 0.507,
+   "intercept": 0.01918,
+   "coef": {
+    "gold": 0.18904,
+    "xp": 0.15027,
+    "dragons": 0.11111,
+    "grubs": 0.00492,
+    "heralds": 0.00857,
+    "soul": 0.5848,
+    "baron_buff": -0.09984,
+    "elder_buff": 0.0,
+    "towers": 0.05042,
+    "inhib_down": 0.07651
+   },
+   "ci95": {
+    "gold": [
+     0.046,
+     0.332
+    ],
+    "xp": [
+     0.038,
+     0.263
+    ],
+    "dragons": [
+     -0.017,
+     0.239
+    ],
+    "grubs": [
+     -0.078,
+     0.088
+    ],
+    "heralds": [
+     -0.228,
+     0.245
+    ],
+    "soul": [
+     -1.041,
+     2.211
+    ],
+    "baron_buff": [
+     -0.623,
+     0.424
+    ],
+    "elder_buff": [
+     -1.96,
+     1.96
+    ],
+    "towers": [
+     -0.108,
+     0.209
+    ],
+    "inhib_down": [
+     -1.025,
+     1.178
+    ]
+   },
+   "nonzero": {
+    "dragons": 573,
+    "grubs": 647,
+    "heralds": 647,
+    "soul": 5,
+    "baron_buff": 290,
+    "elder_buff": 0,
+    "towers": 557,
+    "inhib_down": 46
+   },
+   "cv_accuracy": 0.7883,
+   "cv_logloss": 0.4191,
+   "base_cv_accuracy": 0.7944,
+   "base_cv_logloss": 0.4118
+  },
+  "23": {
+   "n": 587,
+   "blue_win_rate": 0.5009,
+   "intercept": -0.00125,
+   "coef": {
+    "gold": 0.1624,
+    "xp": 0.15708,
+    "dragons": 0.13224,
+    "grubs": 0.01659,
+    "heralds": -0.00203,
+    "soul": 0.25992,
+    "baron_buff": -0.07352,
+    "elder_buff": 0.0,
+    "towers": 0.04958,
+    "inhib_down": -0.02886
+   },
+   "ci95": {
+    "gold": [
+     0.015,
+     0.31
+    ],
+    "xp": [
+     0.044,
+     0.271
+    ],
+    "dragons": [
+     -0.002,
+     0.266
+    ],
+    "grubs": [
+     -0.072,
+     0.105
+    ],
+    "heralds": [
+     -0.247,
+     0.243
+    ],
+    "soul": [
+     -1.14,
+     1.66
+    ],
+    "baron_buff": [
+     -0.546,
+     0.399
+    ],
+    "elder_buff": [
+     -1.96,
+     1.96
+    ],
+    "towers": [
+     -0.113,
+     0.212
+    ],
+    "inhib_down": [
+     -0.864,
+     0.807
+    ]
+   },
+   "nonzero": {
+    "dragons": 537,
+    "grubs": 587,
+    "heralds": 587,
+    "soul": 15,
+    "baron_buff": 340,
+    "elder_buff": 0,
+    "towers": 509,
+    "inhib_down": 74
+   },
+   "cv_accuracy": 0.7939,
+   "cv_logloss": 0.4263,
+   "base_cv_accuracy": 0.7973,
+   "base_cv_logloss": 0.4165
+  },
+  "24": {
+   "n": 530,
+   "blue_win_rate": 0.5113,
+   "intercept": 0.01081,
+   "coef": {
+    "gold": 0.16504,
+    "xp": 0.11942,
+    "dragons": 0.10252,
+    "grubs": 0.00848,
+    "heralds": 0.00209,
+    "soul": 0.42433,
+    "baron_buff": -0.01406,
+    "elder_buff": 0.0,
+    "towers": 0.1069,
+    "inhib_down": -0.13932
+   },
+   "ci95": {
+    "gold": [
+     0.016,
+     0.314
+    ],
+    "xp": [
+     0.014,
+     0.225
+    ],
+    "dragons": [
+     -0.036,
+     0.241
+    ],
+    "grubs": [
+     -0.084,
+     0.101
+    ],
+    "heralds": [
+     -0.251,
+     0.255
+    ],
+    "soul": [
+     -0.784,
+     1.633
+    ],
+    "baron_buff": [
+     -0.467,
+     0.439
+    ],
+    "elder_buff": [
+     -1.96,
+     1.96
+    ],
+    "towers": [
+     -0.064,
+     0.278
+    ],
+    "inhib_down": [
+     -0.844,
+     0.565
+    ]
+   },
+   "nonzero": {
+    "dragons": 473,
+    "grubs": 530,
+    "heralds": 530,
+    "soul": 27,
+    "baron_buff": 285,
+    "elder_buff": 0,
+    "towers": 460,
+    "inhib_down": 93
+   },
+   "cv_accuracy": 0.8,
+   "cv_logloss": 0.4277,
+   "base_cv_accuracy": 0.8019,
+   "base_cv_logloss": 0.4184
+  },
+  "25": {
+   "n": 463,
+   "blue_win_rate": 0.5097,
+   "intercept": 0.03948,
+   "coef": {
+    "gold": 0.18232,
+    "xp": 0.09972,
+    "dragons": 0.1295,
+    "grubs": -0.01382,
+    "heralds": 0.00728,
+    "soul": -0.1343,
+    "baron_buff": -0.18767,
+    "elder_buff": 0.0,
+    "towers": 0.13748,
+    "inhib_down": -0.11303
+   },
+   "ci95": {
+    "gold": [
+     0.037,
+     0.328
+    ],
+    "xp": [
+     0.001,
+     0.198
+    ],
+    "dragons": [
+     -0.016,
+     0.275
+    ],
+    "grubs": [
+     -0.109,
+     0.082
+    ],
+    "heralds": [
+     -0.255,
+     0.27
+    ],
+    "soul": [
+     -1.155,
+     0.886
+    ],
+    "baron_buff": [
+     -0.672,
+     0.297
+    ],
+    "elder_buff": [
+     -1.96,
+     1.96
+    ],
+    "towers": [
+     -0.027,
+     0.302
+    ],
+    "inhib_down": [
+     -0.774,
+     0.548
+    ]
+   },
+   "nonzero": {
+    "dragons": 403,
+    "grubs": 463,
+    "heralds": 463,
+    "soul": 37,
+    "baron_buff": 199,
+    "elder_buff": 0,
+    "towers": 402,
+    "inhib_down": 105
+   },
+   "cv_accuracy": 0.7905,
+   "cv_logloss": 0.4452,
+   "base_cv_accuracy": 0.7948,
+   "base_cv_logloss": 0.4415
+  },
+  "26": {
+   "n": 399,
+   "blue_win_rate": 0.5088,
+   "intercept": 0.01816,
+   "coef": {
+    "gold": 0.21952,
+    "xp": 0.09661,
+    "dragons": 0.10061,
+    "grubs": -0.02088,
+    "heralds": 0.00198,
+    "soul": -0.11322,
+    "baron_buff": -0.44979,
+    "elder_buff": 0.0,
+    "towers": 0.15116,
+    "inhib_down": -0.32769
+   },
+   "ci95": {
+    "gold": [
+     0.07,
+     0.369
+    ],
+    "xp": [
+     0.001,
+     0.192
+    ],
+    "dragons": [
+     -0.059,
+     0.26
+    ],
+    "grubs": [
+     -0.124,
+     0.082
+    ],
+    "heralds": [
+     -0.275,
+     0.279
+    ],
+    "soul": [
+     -1.103,
+     0.877
+    ],
+    "baron_buff": [
+     -0.963,
+     0.063
+    ],
+    "elder_buff": [
+     -1.96,
+     1.96
+    ],
+    "towers": [
+     -0.029,
+     0.331
+    ],
+    "inhib_down": [
+     -0.967,
+     0.311
+    ]
+   },
+   "nonzero": {
+    "dragons": 337,
+    "grubs": 399,
+    "heralds": 399,
+    "soul": 38,
+    "baron_buff": 143,
+    "elder_buff": 0,
+    "towers": 341,
+    "inhib_down": 103
+   },
+   "cv_accuracy": 0.7945,
+   "cv_logloss": 0.4634,
+   "base_cv_accuracy": 0.8045,
+   "base_cv_logloss": 0.4525
+  },
+  "27": {
+   "n": 347,
+   "blue_win_rate": 0.5043,
+   "intercept": -0.02486,
+   "coef": {
+    "gold": 0.23364,
+    "xp": 0.07896,
+    "dragons": 0.11114,
+    "grubs": -0.00732,
+    "heralds": 0.05487,
+    "soul": -0.11947,
+    "baron_buff": -0.65854,
+    "elder_buff": 0.0,
+    "towers": 0.11033,
+    "inhib_down": 0.30757
+   },
+   "ci95": {
+    "gold": [
+     0.079,
+     0.388
+    ],
+    "xp": [
+     -0.019,
+     0.177
+    ],
+    "dragons": [
+     -0.064,
+     0.287
+    ],
+    "grubs": [
+     -0.12,
+     0.105
+    ],
+    "heralds": [
+     -0.244,
+     0.354
+    ],
+    "soul": [
+     -1.12,
+     0.881
+    ],
+    "baron_buff": [
+     -1.241,
+     -0.076
+    ],
+    "elder_buff": [
+     -1.96,
+     1.96
+    ],
+    "towers": [
+     -0.084,
+     0.305
+    ],
+    "inhib_down": [
+     -0.372,
+     0.987
+    ]
+   },
+   "nonzero": {
+    "dragons": 281,
+    "grubs": 347,
+    "heralds": 347,
+    "soul": 37,
+    "baron_buff": 98,
+    "elder_buff": 0,
+    "towers": 294,
+    "inhib_down": 111
+   },
+   "cv_accuracy": 0.7723,
+   "cv_logloss": 0.4711,
+   "base_cv_accuracy": 0.781,
+   "base_cv_logloss": 0.4598
+  },
+  "28": {
+   "n": 292,
+   "blue_win_rate": 0.5137,
+   "intercept": -0.00927,
+   "coef": {
+    "gold": 0.25223,
+    "xp": 0.03507,
+    "dragons": 0.14501,
+    "grubs": 0.00926,
+    "heralds": 0.02517,
+    "soul": -0.07326,
+    "baron_buff": -0.13003,
+    "elder_buff": 0.0,
+    "towers": 0.05604,
+    "inhib_down": 0.56371
+   },
+   "ci95": {
+    "gold": [
+     0.092,
+     0.412
+    ],
+    "xp": [
+     -0.064,
+     0.134
+    ],
+    "dragons": [
+     -0.048,
+     0.338
+    ],
+    "grubs": [
+     -0.11,
+     0.128
+    ],
+    "heralds": [
+     -0.293,
+     0.343
+    ],
+    "soul": [
+     -1.052,
+     0.906
+    ],
+    "baron_buff": [
+     -0.755,
+     0.495
+    ],
+    "elder_buff": [
+     -1.96,
+     1.96
+    ],
+    "towers": [
+     -0.135,
+     0.247
+    ],
+    "inhib_down": [
+     -0.093,
+     1.221
+    ]
+   },
+   "nonzero": {
+    "dragons": 232,
+    "grubs": 292,
+    "heralds": 292,
+    "soul": 44,
+    "baron_buff": 94,
+    "elder_buff": 0,
+    "towers": 255,
+    "inhib_down": 109
+   },
+   "cv_accuracy": 0.7774,
+   "cv_logloss": 0.4858,
+   "base_cv_accuracy": 0.7705,
+   "base_cv_logloss": 0.482
+  },
+  "29": {
+   "n": 245,
+   "blue_win_rate": 0.4898,
+   "intercept": -0.07434,
+   "coef": {
+    "gold": 0.27223,
+    "xp": 0.0047,
+    "dragons": 0.10496,
+    "grubs": 0.02162,
+    "heralds": 0.05407,
+    "soul": -0.03938,
+    "baron_buff": 0.2489,
+    "elder_buff": 0.48194,
+    "towers": 0.05499,
+    "inhib_down": 0.57489
+   },
+   "ci95": {
+    "gold": [
+     0.097,
+     0.447
+    ],
+    "xp": [
+     -0.102,
+     0.111
+    ],
+    "dragons": [
+     -0.124,
+     0.334
+    ],
+    "grubs": [
+     -0.111,
+     0.154
+    ],
+    "heralds": [
+     -0.294,
+     0.403
+    ],
+    "soul": [
+     -1.044,
+     0.965
+    ],
+    "baron_buff": [
+     -0.377,
+     0.875
+    ],
+    "elder_buff": [
+     -1.289,
+     2.253
+    ],
+    "towers": [
+     -0.141,
+     0.251
+    ],
+    "inhib_down": [
+     -0.145,
+     1.295
+    ]
+   },
+   "nonzero": {
+    "dragons": 198,
+    "grubs": 245,
+    "heralds": 245,
+    "soul": 52,
+    "baron_buff": 103,
+    "elder_buff": 1,
+    "towers": 224,
+    "inhib_down": 97
+   },
+   "cv_accuracy": 0.7633,
+   "cv_logloss": 0.4845,
+   "base_cv_accuracy": 0.7714,
+   "base_cv_logloss": 0.4622
+  },
+  "30": {
+   "n": 189,
+   "blue_win_rate": 0.5291,
+   "intercept": 0.0397,
+   "coef": {
+    "gold": 0.29906,
+    "xp": -0.04184,
+    "dragons": 0.13997,
+    "grubs": 0.06095,
+    "heralds": -0.05944,
+    "soul": -0.14349,
+    "baron_buff": 0.71983,
+    "elder_buff": 0.51782,
+    "towers": 0.1488,
+    "inhib_down": 0.0153
+   },
+   "ci95": {
+    "gold": [
+     0.119,
+     0.479
+    ],
+    "xp": [
+     -0.164,
+     0.08
+    ],
+    "dragons": [
+     -0.121,
+     0.401
+    ],
+    "grubs": [
+     -0.086,
+     0.208
+    ],
+    "heralds": [
+     -0.456,
+     0.337
+    ],
+    "soul": [
+     -1.243,
+     0.956
+    ],
+    "baron_buff": [
+     0.044,
+     1.396
+    ],
+    "elder_buff": [
+     -1.218,
+     2.254
+    ],
+    "towers": [
+     -0.06,
+     0.358
+    ],
+    "inhib_down": [
+     -0.731,
+     0.761
+    ]
+   },
+   "nonzero": {
+    "dragons": 155,
+    "grubs": 189,
+    "heralds": 189,
+    "soul": 47,
+    "baron_buff": 86,
+    "elder_buff": 2,
+    "towers": 166,
+    "inhib_down": 77
+   },
+   "cv_accuracy": 0.7672,
+   "cv_logloss": 0.4965,
+   "base_cv_accuracy": 0.7725,
+   "base_cv_logloss": 0.4858
+  },
+  "31": {
+   "n": 146,
+   "blue_win_rate": 0.5137,
+   "intercept": 0.04204,
+   "coef": {
+    "gold": 0.19125,
+    "xp": -0.0009,
+    "dragons": 0.05427,
+    "grubs": 0.08285,
+    "heralds": -0.0359,
+    "soul": 0.2551,
+    "baron_buff": 0.94183,
+    "elder_buff": 0.47429,
+    "towers": 0.06726,
+    "inhib_down": 0.60275
+   },
+   "ci95": {
+    "gold": [
+     0.007,
+     0.376
+    ],
+    "xp": [
+     -0.131,
+     0.129
+    ],
+    "dragons": [
+     -0.251,
+     0.36
+    ],
+    "grubs": [
+     -0.082,
+     0.248
+    ],
+    "heralds": [
+     -0.475,
+     0.403
+    ],
+    "soul": [
+     -0.917,
+     1.428
+    ],
+    "baron_buff": [
+     0.194,
+     1.69
+    ],
+    "elder_buff": [
+     -1.202,
+     2.151
+    ],
+    "towers": [
+     -0.153,
+     0.288
+    ],
+    "inhib_down": [
+     -0.174,
+     1.38
+    ]
+   },
+   "nonzero": {
+    "dragons": 121,
+    "grubs": 146,
+    "heralds": 146,
+    "soul": 38,
+    "baron_buff": 66,
+    "elder_buff": 3,
+    "towers": 132,
+    "inhib_down": 64
+   },
+   "cv_accuracy": 0.7055,
+   "cv_logloss": 0.545,
+   "base_cv_accuracy": 0.7055,
+   "base_cv_logloss": 0.5363
+  },
+  "32": {
+   "n": 116,
+   "blue_win_rate": 0.5259,
+   "intercept": 0.09576,
+   "coef": {
+    "gold": 0.14868,
+    "xp": 0.04826,
+    "dragons": 0.08005,
+    "grubs": 0.08271,
+    "heralds": -0.01209,
+    "soul": 0.06372,
+    "baron_buff": 0.47619,
+    "elder_buff": 0.43469,
+    "towers": 0.07407,
+    "inhib_down": 0.52315
+   },
+   "ci95": {
+    "gold": [
+     -0.051,
+     0.349
+    ],
+    "xp": [
+     -0.083,
+     0.18
+    ],
+    "dragons": [
+     -0.253,
+     0.413
+    ],
+    "grubs": [
+     -0.098,
+     0.264
+    ],
+    "heralds": [
+     -0.489,
+     0.464
+    ],
+    "soul": [
+     -1.2,
+     1.328
+    ],
+    "baron_buff": [
+     -0.323,
+     1.275
+    ],
+    "elder_buff": [
+     -0.994,
+     1.863
+    ],
+    "towers": [
+     -0.141,
+     0.289
+    ],
+    "inhib_down": [
+     -0.228,
+     1.274
+    ]
+   },
+   "nonzero": {
+    "dragons": 102,
+    "grubs": 116,
+    "heralds": 116,
+    "soul": 28,
+    "baron_buff": 54,
+    "elder_buff": 6,
+    "towers": 105,
+    "inhib_down": 49
+   },
+   "cv_accuracy": 0.7069,
+   "cv_logloss": 0.5551,
+   "base_cv_accuracy": 0.7328,
+   "base_cv_logloss": 0.5365
+  },
+  "33": {
+   "n": 83,
+   "blue_win_rate": 0.5542,
+   "intercept": 0.22397,
+   "coef": {
+    "gold": 0.11457,
+    "xp": 0.04798,
+    "dragons": 0.02373,
+    "grubs": 0.06823,
+    "heralds": -0.12084,
+    "soul": 0.11237,
+    "baron_buff": 0.32929,
+    "elder_buff": -0.04659,
+    "towers": 0.14208,
+    "inhib_down": 0.37537
+   },
+   "ci95": {
+    "gold": [
+     -0.097,
+     0.327
+    ],
+    "xp": [
+     -0.094,
+     0.19
+    ],
+    "dragons": [
+     -0.35,
+     0.397
+    ],
+    "grubs": [
+     -0.139,
+     0.276
+    ],
+    "heralds": [
+     -0.659,
+     0.418
+    ],
+    "soul": [
+     -1.252,
+     1.476
+    ],
+    "baron_buff": [
+     -0.583,
+     1.242
+    ],
+    "elder_buff": [
+     -1.642,
+     1.549
+    ],
+    "towers": [
+     -0.084,
+     0.369
+    ],
+    "inhib_down": [
+     -0.485,
+     1.236
+    ]
+   },
+   "nonzero": {
+    "dragons": 75,
+    "grubs": 83,
+    "heralds": 83,
+    "soul": 19,
+    "baron_buff": 36,
+    "elder_buff": 3,
+    "towers": 74,
+    "inhib_down": 36
+   },
+   "cv_accuracy": 0.6386,
+   "cv_logloss": 0.6987,
+   "base_cv_accuracy": 0.7229,
+   "base_cv_logloss": 0.6056
+  },
+  "34": {
+   "n": 61,
+   "blue_win_rate": 0.5738,
+   "intercept": 0.32745,
+   "coef": {
+    "gold": 0.01341,
+    "xp": 0.13324,
+    "dragons": 0.01947,
+    "grubs": 0.07479,
+    "heralds": 0.05426,
+    "soul": -0.17637,
+    "baron_buff": -0.05916,
+    "elder_buff": 0.39774,
+    "towers": 0.17384,
+    "inhib_down": 0.4326
+   },
+   "ci95": {
+    "gold": [
+     -0.242,
+     0.268
+    ],
+    "xp": [
+     -0.037,
+     0.303
+    ],
+    "dragons": [
+     -0.433,
+     0.472
+    ],
+    "grubs": [
+     -0.176,
+     0.325
+    ],
+    "heralds": [
+     -0.589,
+     0.698
+    ],
+    "soul": [
+     -1.685,
+     1.332
+    ],
+    "baron_buff": [
+     -1.064,
+     0.946
+    ],
+    "elder_buff": [
+     -1.367,
+     2.162
+    ],
+    "towers": [
+     -0.093,
+     0.441
+    ],
+    "inhib_down": [
+     -0.474,
+     1.339
+    ]
+   },
+   "nonzero": {
+    "dragons": 54,
+    "grubs": 61,
+    "heralds": 61,
+    "soul": 16,
+    "baron_buff": 31,
+    "elder_buff": 3,
+    "towers": 57,
+    "inhib_down": 31
+   },
+   "cv_accuracy": 0.6393,
+   "cv_logloss": 0.7082,
+   "base_cv_accuracy": 0.7377,
+   "base_cv_logloss": 0.6594
+  },
+  "35": {
+   "n": 40,
+   "blue_win_rate": 0.55,
+   "intercept": 0.03593,
+   "coef": {
+    "gold": -0.00554,
+    "xp": 0.10157,
+    "dragons": 0.123,
+    "grubs": 0.16446,
+    "heralds": 0.32284,
+    "soul": -0.48243,
+    "baron_buff": 0.32331,
+    "elder_buff": 0.26451,
+    "towers": 0.19056,
+    "inhib_down": 0.52362
+   },
+   "ci95": {
+    "gold": [
+     -0.311,
+     0.3
+    ],
+    "xp": [
+     -0.092,
+     0.295
+    ],
+    "dragons": [
+     -0.403,
+     0.649
+    ],
+    "grubs": [
+     -0.145,
+     0.474
+    ],
+    "heralds": [
+     -0.494,
+     1.139
+    ],
+    "soul": [
+     -2.11,
+     1.145
+    ],
+    "baron_buff": [
+     -0.952,
+     1.599
+    ],
+    "elder_buff": [
+     -1.563,
+     2.093
+    ],
+    "towers": [
+     -0.133,
+     0.515
+    ],
+    "inhib_down": [
+     -0.537,
+     1.585
+    ]
+   },
+   "nonzero": {
+    "dragons": 33,
+    "grubs": 40,
+    "heralds": 40,
+    "soul": 14,
+    "baron_buff": 15,
+    "elder_buff": 2,
+    "towers": 36,
+    "inhib_down": 21
+   },
+   "cv_accuracy": 0.625,
+   "cv_logloss": 0.9605,
+   "base_cv_accuracy": 0.55,
+   "base_cv_logloss": 0.7208
+  }
+ },
+ "_doc": "분 m 시점 블루 승리 확률 = logistic(intercept + Σ coef·(블루−레드 차이 ÷ scale)). tools/fit_winprob_late.py, 전체 길이 1,000판."
+}
