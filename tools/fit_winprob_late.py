@@ -14,6 +14,15 @@ import numpy as np
 from tools.fit_winprob import fit_logistic, cv_score, design
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def all_games():
+    """1단계 1,000판 + (있으면) 추가 5,000판(26.21~26.23, collect_apex_multi). 2026-11-30부터 6,000판."""
+    import sys
+    sys.path.insert(0, ROOT)
+    from sim.baron_minute import load_games
+    srcs = ("stage1", "apex") if os.path.exists(os.path.join(ROOT, "data", "apex_multi_full.jsonl.gz")) else ("stage1",)
+    return [g for s in srcs for g in load_games(s)]
 MINUTES = list(range(1, 36))
 DRAKES = {"EARTH_DRAGON", "FIRE_DRAGON", "HEXTECH_DRAGON", "AIR_DRAGON", "WATER_DRAGON", "CHEMTECH_DRAGON"}
 ALL = ["gold", "xp", "dragons", "grubs", "heralds", "soul", "baron_buff", "elder_buff", "towers", "inhib_down"]
@@ -70,7 +79,7 @@ def main():
     sim = "--sim" in sys.argv
     if sim:
         FEATS = ["gold", "xp", "dragons", "grubs", "heralds"]
-    G = json.load(gzip.open(os.path.join(ROOT, "data", "stage6_full.json.gz"), "rt", encoding="utf-8"))
+    G = all_games()
     rows = [r for g in G for r in rows_of(g)]
     import tools.fit_winprob as fw
     fw.SCALE = SCALE

@@ -37,8 +37,13 @@ def team_gold(g, minute, team):
 
 
 def main():
-    G = json.load(gzip.open(os.path.join(ROOT, "data", "stage6_full.json.gz"), "rt", encoding="utf-8"))
-    T = {"_doc": __doc__.strip().splitlines()[0], "_source": "data/stage6_full.json.gz (1단계 1,000판, 16.20)"}
+    import sys
+    sys.path.insert(0, ROOT)
+    from sim.baron_minute import load_games
+    srcs = ("stage1", "apex") if os.path.exists(os.path.join(ROOT, "data", "apex_multi_full.jsonl.gz")) else ("stage1",)
+    G = [g for s in srcs for g in load_games(s)]
+    T = {"_doc": __doc__.strip().splitlines()[0],
+         "_source": f"{' + '.join(srcs)} = {len(G)}판 (stage1: data/stage6_full.json.gz 16.20, apex: data/apex_multi_full.jsonl.gz 16.21~16.23, 2026-11-30부터)"}
     dur = [g["duration"] / 60 for g in G]
     T["game_minutes"] = dist(dur)
     T["game_over_35"] = rate(sum(d >= 35 for d in dur), len(G))

@@ -187,7 +187,7 @@ class Late:
         d = self.gold_diff(100)
         behind = 200 if d > 0 else 100
         s = self.surr
-        x = s["intercept"] + s["gold_deficit_k"] * abs(d) / 1000 + s["minute_after_15"] * (g.t / 60 - 15)
+        x = s["intercept"] + s["gold_deficit_k"] * abs(d) / 1000 + s["minute_after_15"] * (g.t / 60 - 15) + self.p.get("surrender_shift", 0.0)
         if g.rng.random() < 1 / (1 + math.exp(-x)):
             self.end(300 - behind, "surrender")
 

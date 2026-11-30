@@ -63,14 +63,18 @@ def judge_dist(v, t):
     return "주의" if abs(v - (t["p25"] if v < t["p25"] else t["p75"])) <= span else "불일치"
 
 
-def judge_rate(v, t):
+def judge_rate(v, t, n_sim=None):
+    """실제 95% 구간과 시뮬 표본 잡음을 합친 구간 안이면 OK, 그 두 배 안이면 주의(2026-11-30: 실제가 6,000판이 되며
+    실제 구간만으로는 시뮬 600판의 잡음보다 좁아짐)."""
     if v is None or not t.get("n"):
         return "표본 없음"
-    lo, hi = t["ci"]
-    if lo <= v <= hi:
-        return "OK"
-    w = max(0.02, hi - lo)
-    return "주의" if (lo - w <= v <= hi + w) else "불일치"
+    p = t["rate"]
+    se_r = (t["ci"][1] - t["ci"][0]) / (2 * 1.96)
+    se_s = math.sqrt(max(v * (1 - v), 1e-6) / n_sim) if n_sim else 0.0
+    h = 1.96 * math.sqrt(se_r ** 2 + se_s ** 2)
+    h = max(h, 0.01)
+    d = abs(v - p)
+    return "OK" if d <= h else ("주의" if d <= 2 * h else "불일치")
 
 
 def fit_even(firsts):
@@ -96,24 +100,26 @@ def main():
         rows.append((name, None if v is None else fmt.format(v), tgt, judge))
     mins = [r["minutes"] for r in R]
     t = T["game_minutes"]; add("경기 길이(분) 중앙", dist(mins), judge_dist(dist(mins), t), f"{t['median']:.1f} ({t['p25']:.1f}~{t['p75']:.1f})", "{:.1f}")
-    v = sum(m < 20 for m in mins) / n; t = T["game_end_by_20"]; add("20분 전 끝", v, judge_rate(v, t), f"{t['rate']:.3f}")
-    v = sum(r["how"] == "cap" for r in R) / n; t = T["game_over_35"]; add("35분 넘김", v, judge_rate(v, t), f"{t['rate']:.3f}")
-    v = sum(r["n_baron"] > 0 for r in R) / n; t = T["games_with_baron"]; add("바론 나온 판", v, judge_rate(v, t), f"{t['rate']:.3f}")
+    v = sum(m < 20 for m in mins) / n; t = T["game_end_by_20"]; add("20분 전 끝", v, judge_rate(v, t, n), f"{t['rate']:.3f}")
+    v = sum(r["how"] == "cap" for r in R) / n; t = T["game_over_35"]; add("35분 넘김", v, judge_rate(v, t, n), f"{t['rate']:.3f}")
+    v = sum(r["n_baron"] > 0 for r in R) / n; t = T["games_with_baron"]; add("바론 나온 판", v, judge_rate(v, t, n), f"{t['rate']:.3f}")
     fb = [r["first_baron"] for r in R if r["first_baron"]]; t = T["first_baron_min"]
     add("첫 바론(분) 중앙", dist(fb), judge_dist(dist(fb), t), f"{t['median']:.1f} ({t['p25']:.1f}~{t['p75']:.1f})", "{:.1f}")
     br = [x for r in R for x in r["b_rows"]]
     for k, key, lab in ((0, "baron_structures_3min_taker", "바론 뒤 3분 건물(처치 팀)"), (1, "baron_structures_3min_other", "바론 뒤 3분 건물(상대)")):
         v = dist([x[k] for x in br]); t = T[key]; add(lab, v, judge_dist(v, t), f"{t['median']} ({t['p25']}~{t['p75']})", "{:.1f}")
-    v = sum(x[2] for x in br) / max(1, len(br)); t = T["baron_taker_wins"]; add("바론 팀 승률", v if br else None, judge_rate(v, t) if br else "표본 없음", f"{t['rate']:.3f}")
+    v = sum(x[2] for x in br) / max(1, len(br)); t = T["baron_taker_wins"]; add("바론 팀 승률", v if br else None, judge_rate(v, t, len(br)) if br else "표본 없음", f"{t['rate']:.3f}")
     firsts = [r["first"] for r in R if r["first"] and None not in r["first"][:1]]
     ev = fit_even(firsts) if len(firsts) > 20 else None
-    add("같은 골드 첫 바론 팀 승률", ev, "OK" if ev is not None and 0.61 <= ev <= 0.72 else ("주의" if ev is not None and 0.55 <= ev <= 0.78 else "불일치"), "0.67 (0.61~0.72)")
-    v = sum(r["soul"] is not None for r in R) / n; t = T["games_with_soul"]; add("영혼 나온 판", v, judge_rate(v, t), f"{t['rate']:.3f}")
+    E = json.load(open(os.path.join(ROOT, "sim", "epic_effect.json"), encoding="utf-8"))["baron"]   # tools/epic_total_effect.py
+    t = {"n": E["n"], "rate": E["equal_win"], "ci": E["equal_ci"]}
+    add("같은 골드 첫 바론 팀 승률", ev, judge_rate(ev, t, len(firsts)) if ev is not None else "표본 없음", f"{E['equal_win']:.2f} ({E['equal_ci'][0]:.2f}~{E['equal_ci'][1]:.2f})")
+    v = sum(r["soul"] is not None for r in R) / n; t = T["games_with_soul"]; add("영혼 나온 판", v, judge_rate(v, t, n), f"{t['rate']:.3f}")
     sm = [r["soul"][0] for r in R if r["soul"]]; t = T["soul_min"]
     add("영혼(분) 중앙", dist(sm), judge_dist(dist(sm), t), f"{t['median']:.1f} ({t['p25']:.1f}~{t['p75']:.1f})", "{:.1f}")
     sw = [r["soul"][1] for r in R if r["soul"]]; t = T["soul_team_wins"]
-    add("영혼 팀 승률", sum(sw) / len(sw) if sw else None, judge_rate(sum(sw) / len(sw), t) if sw else "표본 없음", f"{t['rate']:.3f}")
-    el = sum(len(r["elders"]) for r in R); add("장로 처치/판", el / n, "참고", f"{T['elder_per_game']['total'] / 1000:.3f}", "{:.3f}")
+    add("영혼 팀 승률", sum(sw) / len(sw) if sw else None, judge_rate(sum(sw) / len(sw), t, len(sw)) if sw else "표본 없음", f"{t['rate']:.3f}")
+    el = sum(len(r["elders"]) for r in R); add("장로 처치/판", el / n, "참고", f"{T['elder_per_game']['total'] / T['game_minutes']['n']:.3f}", "{:.3f}")
     # 역전표
     cb = {}
     for r in R:

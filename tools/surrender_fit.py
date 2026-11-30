@@ -13,8 +13,17 @@ from tools.fit_winprob import fit_logistic
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def all_games():
+    """1단계 1,000판 + (있으면) 추가 5,000판(26.21~26.23, collect_apex_multi). 2026-11-30부터 6,000판."""
+    import sys
+    sys.path.insert(0, ROOT)
+    from sim.baron_minute import load_games
+    srcs = ("stage1", "apex") if os.path.exists(os.path.join(ROOT, "data", "apex_multi_full.jsonl.gz")) else ("stage1",)
+    return [g for s in srcs for g in load_games(s)]
+
+
 def main():
-    G = json.load(gzip.open(os.path.join(ROOT, "data", "stage6_full.json.gz"), "rt", encoding="utf-8"))
+    G = all_games()
     X, y, ahead_surr, surr = [], [], 0, 0
     for g in G:
         win = 100 if g["win100"] else 200
