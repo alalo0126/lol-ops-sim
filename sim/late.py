@@ -53,10 +53,10 @@ class Late:
         return lane in self.inhib_down_at[team]
 
     def siege_mult(self, team):
-        return self.p["baron_siege_mult"] if self.buff("baron", team) else 1.0
+        return (self.p["baron_siege_mult"] if self.buff("baron", team) else 1.0) * (self.p.get("soul_siege_mult", 1.0) if self.soul[team] else 1.0)
 
     def push_mult(self, team):
-        return self.p["baron_push_mult"] if self.buff("baron", team) else 1.0
+        return (self.p["baron_push_mult"] if self.buff("baron", team) else 1.0) * (self.p.get("soul_push_mult", 1.0) if self.soul[team] else 1.0)
 
     def death_mult(self):
         d = self.p["death_timer"]

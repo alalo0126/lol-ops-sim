@@ -50,6 +50,7 @@ def main():
     T["game_end_by_20"] = rate(sum(d < 20 for d in dur), len(G))
 
     fb, nb, b_struct_own, b_struct_opp, b_win, soul_t, soul_win, elder_n, elder_win = [], [], [], [], [], [], [], [], []
+    elder35 = []
     b_behind = [0, 0]   # [바론 먹은 팀이 20분 골드 뒤진 경우 수, 그중 승]
     comeback = C.defaultdict(lambda: [0, 0, 0, 0])  # 골드차 칸 → [뒤진 팀 판 수, 뒤진 팀 승, 그중 뒤진 팀이 첫 바론 판 수, 그중 승]
     for g in G:
@@ -69,6 +70,7 @@ def main():
                 soul_t.append(s[0] / 60000); soul_win.append(s[1] == win)
         eld = [e for e in el if e[2] == "ELDER_DRAGON"]
         elder_n.append(len(eld))
+        elder35.append(sum(1 for e in eld if e[0] < 2100000))
         elder_win += [e[3] == win for e in eld]
         g100, g200 = team_gold(g, 20, 100), team_gold(g, 20, 200)
         if g100 is None:
@@ -92,6 +94,9 @@ def main():
     T["games_with_soul"] = rate(len(soul_t), len(G))
     T["soul_team_wins"] = rate(sum(soul_win), len(soul_win))
     T["elder_per_game"] = {"total": sum(elder_n), "games": sum(1 for x in elder_n if x)}
+    r35 = sum(elder35) / len(G)
+    se35 = (sum((x - r35) ** 2 for x in elder35) / len(G)) ** 0.5 / len(G) ** 0.5
+    T["elder_before_35"] = {"games": len(G), "total": sum(elder35), "rate": round(r35, 4), "ci": [round(r35 - 1.96 * se35, 4), round(r35 + 1.96 * se35, 4)]}   # 시뮬은 35분 컷
     T["elder_taker_wins"] = rate(sum(elder_win), len(elder_win))
     T["comeback_by_gold20"] = {f"{k}-{k+2}k" if k < 8 else "8k+": {"behind_wins": rate(v[1], v[0]),
                                "behind_took_first_baron": rate(v[2], v[0]), "behind_wins_if_first_baron": rate(v[3], v[2])}

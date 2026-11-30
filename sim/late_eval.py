@@ -40,11 +40,20 @@ def one(seed):
         g0 = tg(m, T), tg(m, 300 - T)
         xp = [sum(p["xp"] for p in fr[m]["p"].values() if p["team"] == X) for X in (T, 300 - T)] if m in fr else [0, 0]
         first = ((g0[0] - g0[1]) / 1000, (xp[0] - xp[1]) / 1000, m - 22, T == win, T)
+    def at_kill(t0, T):   # 처치 직전 분 프레임의 골드·경험치 차(처치 팀 기준), 실제 tools/epic_total_effect.py와 같은 정의
+        m = int(t0 // 60)
+        if m not in fr:
+            return None
+        gd = (tg(m, T) - tg(m, 300 - T)) / 1000
+        xd = sum(p["xp"] * (1 if p["team"] == T else -1) for p in fr[m]["p"].values()) / 1000
+        return (gd, xd, T == win)
+    soul_eq = at_kill(*souls[0]) if souls else None
+    elder_eq = [x for x in (at_kill(t, T) for t, T in elders) if x]
     g20 = (tg(20, 100), tg(20, 200)) if g.t >= 1200 else None
     return {"seed": seed, "minutes": g.t / 60, "how": end[0]["how"] if end else "cap", "win": win,
             "b_rows": b_rows, "n_baron": len(barons), "first_baron": barons[0][0] / 60 if barons else None, "first": first,
             "soul": (souls[0][0] / 60, souls[0][1] == win) if souls else None, "elders": [(t, T == win) for t, T in elders],
-            "g20": g20}
+            "g20": g20, "soul_eq": soul_eq, "elder_eq": elder_eq}
 
 
 def dist(xs):
@@ -72,7 +81,7 @@ def judge_rate(v, t, n_sim=None):
     se_r = (t["ci"][1] - t["ci"][0]) / (2 * 1.96)
     se_s = math.sqrt(max(v * (1 - v), 1e-6) / n_sim) if n_sim else 0.0
     h = 1.96 * math.sqrt(se_r ** 2 + se_s ** 2)
-    h = max(h, 0.01)
+    h = max(h, min(0.01, 0.1 * p))
     d = abs(v - p)
     return "OK" if d <= h else ("주의" if d <= 2 * h else "불일치")
 
@@ -81,6 +90,14 @@ def fit_even(firsts):
     from tools.fit_winprob import fit_logistic
     X = np.array([[1, a, b, c] for a, b, c, _, _ in firsts], float)
     y = np.array([w for *_, w, _ in firsts], float)
+    w = fit_logistic(X, y, l2=0.1)
+    return 1 / (1 + math.exp(-w[0]))
+
+
+def fit_eq(rows):
+    from tools.fit_winprob import fit_logistic
+    X = np.array([[1, a, b] for a, b, _ in rows], float)
+    y = np.array([w for *_, w in rows], float)
     w = fit_logistic(X, y, l2=0.1)
     return 1 / (1 + math.exp(-w[0]))
 
@@ -119,7 +136,15 @@ def main():
     add("영혼(분) 중앙", dist(sm), judge_dist(dist(sm), t), f"{t['median']:.1f} ({t['p25']:.1f}~{t['p75']:.1f})", "{:.1f}")
     sw = [r["soul"][1] for r in R if r["soul"]]; t = T["soul_team_wins"]
     add("영혼 팀 승률", sum(sw) / len(sw) if sw else None, judge_rate(sum(sw) / len(sw), t, len(sw)) if sw else "표본 없음", f"{t['rate']:.3f}")
-    el = sum(len(r["elders"]) for r in R); add("장로 처치/판", el / n, "참고", f"{T['elder_per_game']['total'] / T['game_minutes']['n']:.3f}", "{:.3f}")
+    el = sum(len(r["elders"]) for r in R); t = T["elder_before_35"]
+    add("장로 처치/판(35분 전)", el / n, judge_rate(el / n, {"n": t["games"], "rate": t["rate"], "ci": t["ci"]}, n), f"{t['rate']:.4f}", "{:.4f}")
+    E2 = json.load(open(os.path.join(ROOT, "sim", "epic_effect.json"), encoding="utf-8"))
+    for key, lab, rowsx in (("soul", "같은 골드 영혼 팀 승률", [r["soul_eq"] for r in R if r["soul_eq"]]),
+                            ("elder", "같은 골드 장로 팀 승률", [x for r in R for x in r["elder_eq"]])):
+        e = E2[key]
+        ev2 = fit_eq(rowsx) if len(rowsx) > 20 else None
+        add(f"{lab} ({len(rowsx)}번)", ev2, judge_rate(ev2, {"n": e["n"], "rate": e["equal_win"], "ci": e["equal_ci"]}, len(rowsx)) if ev2 is not None else "표본 부족",
+            f"{e['equal_win']:.2f} ({e['equal_ci'][0]:.2f}~{e['equal_ci'][1]:.2f})")
     # 역전표
     cb = {}
     for r in R:

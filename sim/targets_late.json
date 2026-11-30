@@ -109,6 +109,15 @@
   "total": 109,
   "games": 103
  },
+ "elder_before_35": {
+  "games": 6000,
+  "total": 65,
+  "rate": 0.0108,
+  "ci": [
+   0.0082,
+   0.0135
+  ]
+ },
  "elder_taker_wins": {
   "n": 109,
   "rate": 0.798,
