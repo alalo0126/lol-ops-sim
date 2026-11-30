@@ -39,10 +39,20 @@ def rows_for(team, pos, foe, alive, kills, deaths, gd, jg_pid, win):
     return out, mins
 
 
-def real_all():
-    games = json.load(gzip.open(os.path.join(ROOT, "data", "stage6_full.json.gz")))
+def load_games(source):
+    """'stage1' = 1단계 1,000판(26.20), 'apex' = collect_apex_multi 5,000판(26.20~26.23, jsonl)."""
+    if source == "stage1":
+        for g in json.load(gzip.open(os.path.join(ROOT, "data", "stage6_full.json.gz"))):
+            yield g
+    else:
+        with gzip.open(os.path.join(ROOT, "data", "apex_multi_full.jsonl.gz"), "rt", encoding="utf-8") as f:
+            for line in f:
+                yield json.loads(line)
+
+
+def real_all(sources=("stage1",)):
     res = []
-    for g in games:
+    for g in (g for s in sources for g in load_games(s)):
         parts = {p[0]: p for p in g["parts"]}
         jg = {p[1]: p[0] for p in g["parts"] if p[2] == "JUNGLE"}
         if len(jg) != 2 or g["duration"] < 1260:
@@ -66,7 +76,7 @@ def real_all():
             gd = (lambda s: lambda t: float(np.interp(t, ts, gold)) * s)(1 if T == 100 else -1)
             win = bool(g["win100"]) == (T == 100)
             r, mins = rows_for(T, P[T], P[300 - T], alive, kills, deaths, gd, jg[T], win)
-            res.append({"attempts": r, "mins": mins})
+            res.append({"attempts": r, "mins": mins, "version": g["version"][:5]})
     return res
 
 
@@ -135,6 +145,26 @@ def table(rows, label):
     return L + [""]
 
 
+def diff_table(real, agent):
+    """뒤질 때·비슷할 때·앞설 때 시도당 결과: 실제 합계 − 학습 정글러 (95% 구간, 정규 근사)."""
+    L = ["### 시도당 결과 차이: 학습 정글러 − 실제 6,000판 (95% 구간)", "",
+         "| 골드 상태 | 가져감 %p | 뺏김 %p | 우리 사망 | 상대 사망 | 정글러 사망 %p |", "|---|---|---|---|---|---|"]
+    for st in STATES:
+        R = [a for r in real for a in r["attempts"] if a["state"] == st]
+        A = [a for r in agent for a in r["attempts"] if a["state"] == st]
+        if not R or not A:
+            continue
+        cells = []
+        for k, pct in (("took", 1), ("lost", 1), ("own_deaths", 0), ("foe_deaths", 0), ("jg_dead", 1)):
+            x, y = np.array([float(a[k]) for a in A]), np.array([float(a[k]) for a in R])
+            d = x.mean() - y.mean()
+            se = math.sqrt(x.var(ddof=1) / len(x) + y.var(ddof=1) / len(y))
+            m = 100 if pct else 1
+            cells.append(f"{d * m:+.{0 if pct else 2}f} ({(d - 1.96 * se) * m:+.{0 if pct else 2}f}~{(d + 1.96 * se) * m:+.{0 if pct else 2}f})")
+        L.append(f"| {STATE_KO[st]} | " + " | ".join(cells) + " |")
+    return L + [""]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--games", type=int, default=1000)
@@ -142,14 +172,18 @@ def main():
     ap.add_argument("--out", default=os.path.join(ROOT, "reports", "baron_minute.md"))
     a = ap.parse_args()
     os.environ["SIM_HORIZON"] = "2100"
-    real = real_all()
+    real1, real2 = real_all(("stage1",)), real_all(("apex",))
+    real = real1 + real2
     rule = sim_all(None, a.games)
     pol = sim_all(a.policy, a.games)
-    L = ["# 바론 시도 근사(분 프레임): 1,000판 vs 시뮬", "", __doc__.split("\n\n", 2)[2].strip(), "", "괄호는 95% 구간. 시뮬 승률은 35분 전에 끝난 경기만.", ""]
-    L += table(real, "실제 1,000판(26.20, 양 팀)")
+    L = ["# 바론 시도 근사(분 프레임): 실제 6,000판 vs 시뮬", "", __doc__.split("\n\n", 2)[2].strip(), "", "괄호는 95% 구간. 시뮬 승률은 35분 전에 끝난 경기만.", ""]
+    L += table(real1, "실제 1단계 1,000판(26.20, 양 팀)")
+    L += table(real2, "실제 추가 5,000판(챌린저·GM 시드, 26.21~26.23)")
+    L += table(real, "실제 합계 6,000판")
     L += table(rule, f"시뮬 규칙 봇끼리({a.games}판)")
     L += table([r for r in pol if r["agent"]], f"시뮬 학습 정글러 쪽({os.path.relpath(a.policy, ROOT)})")
     L += table([r for r in pol if not r["agent"]], "시뮬 그 상대 규칙 봇 쪽")
+    L += diff_table(real, [r for r in pol if r["agent"]])
     open(a.out, "w", encoding="utf-8").write("\n".join(L) + "\n")
     print("\n".join(L))
 

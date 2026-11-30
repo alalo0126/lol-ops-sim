@@ -564,6 +564,14 @@ class Game:
         lose.busy_until = self.t
         return win is c
 
+    def _steal_prob(self, team):
+        """막으러 온 적 정글러가 둥지에 있을 때 바론·장로를 뺏길 확률. 치는 팀의 골드 상태별(앞섬/비슷/뒤짐).
+        실제 6,000판 분 프레임 근사로 맞춤(sim/baron_minute.py): 뒤진 팀 시도의 16%가 뺏김."""
+        sp = self.p["late"]["steal_prob"]
+        if not isinstance(sp, (list, tuple)):
+            return sp
+        return sp[("ahead", "even", "behind").index(self.late.state(team))]
+
     def finish_objective(self, c, name, helpers):
         ob = self.objectives[name]
         if not ob["alive"]:
@@ -579,7 +587,7 @@ class Game:
                 self.kill(c, rival, [])
             rival.task = None
         elif name in ("baron", "elder") and self.late is not None and rival.alive(self.t) and rival.node == ob["node"] \
-                and self.rng.random() < self.p["late"]["steal_prob"]:
+                and self.rng.random() < self._steal_prob(c.team):
             # 막으러 온 적 정글러의 강타 스틸(리플레이 64판, sim/baron_attempts.py로 맞춤)
             c, helpers = rival, []
             self.events.append({"t": self.t, "type": "steal", "name": name, "team": c.team})
