@@ -14,9 +14,10 @@ from .data import ROOT
 from .baron_attempts import PIT, R_PIT, STATES, STATE_KO, alive_intervals, state_of, wilson
 
 PRE, POST = 30, 60
+R_NEAR = 4000   # 바론 둥지에서 이 거리 안 살아 있는 선수 = 바로 싸움에 낄 수 있는 인원
 
 
-def rows_for(team, pos, foe, alive, kills, deaths, gd, jg_pid, win):
+def rows_for(team, pos, foe, alive, kills, deaths, gd, jg_pid, win, dead=None, near=None):
     """pos/foe {분: (x, y) 또는 None(죽음)} → 시도 근사 행, 바론 산 분 수."""
     out, mins = [], {s: 0 for s in STATES}
     for m, p in pos.items():
@@ -31,7 +32,10 @@ def rows_for(team, pos, foe, alive, kills, deaths, gd, jg_pid, win):
         if q is not None and math.dist(q, PIT) <= R_PIT:
             continue
         lo, hi = t - PRE, t + POST
-        out.append({"t": t, "state": st, "took": any(lo <= k <= hi and tm == team for k, tm in kills),
+        dd = (dead or {}).get(m, {})
+        nn = (near or {}).get(m, {})
+        out.append({"t": t, "state": st, "own_dead": dd.get(team), "foe_dead": dd.get(300 - team),
+                    "foe_jg_d": None if q is None else math.dist(q, PIT), "own_near": nn.get(team), "foe_near": nn.get(300 - team), "took": any(lo <= k <= hi and tm == team for k, tm in kills),
                     "lost": any(lo <= k <= hi and tm != team for k, tm in kills),
                     "own_deaths": sum(1 for k, tm, _ in deaths if lo <= k <= hi and tm == team),
                     "foe_deaths": sum(1 for k, tm, _ in deaths if lo <= k <= hi and tm != team),
@@ -72,10 +76,13 @@ def real_all(sources=("stage1",)):
                 out[m] = None if dead else (r[0], r[1])
             return out
         P = {T: pos_of(jg[T]) for T in (100, 200)}
+        dead = {m: {T: sum(1 for p in parts if parts[p][1] == T and fr[str(p)][2] <= 2) for T in (100, 200)} for m, fr in enumerate(g["frames"])}
+        near = {m: {T: sum(1 for p in parts if parts[p][1] == T and fr[str(p)][2] > 2 and math.dist(fr[str(p)][:2], PIT) <= R_NEAR) for T in (100, 200)}
+                for m, fr in enumerate(g["frames"])}
         for T in (100, 200):
             gd = (lambda s: lambda t: float(np.interp(t, ts, gold)) * s)(1 if T == 100 else -1)
             win = bool(g["win100"]) == (T == 100)
-            r, mins = rows_for(T, P[T], P[300 - T], alive, kills, deaths, gd, jg[T], win)
+            r, mins = rows_for(T, P[T], P[300 - T], alive, kills, deaths, gd, jg[T], win, dead, near)
             res.append({"attempts": r, "mins": mins, "version": g["version"][:5]})
     return res
 
@@ -101,6 +108,7 @@ def sim_game(seed):
     g = Game(seed=seed, jungler_override=ov, horizon=2100)
     jg = {c.team: c for c in g.champs if c.role == "JUNGLE"}
     P = {100: {}, 200: {}}
+    D, N = {}, {}
     gold = []
     g.record_frame()
     while g.t < g.horizon and g.ended is None:
@@ -108,6 +116,8 @@ def sim_game(seed):
         if g.t % 60 == 0:
             for T, c in jg.items():
                 P[T][g.t // 60] = g.xy(c)
+            D[g.t // 60] = {T: sum(1 for c in g.champs if c.team == T and not c.alive(g.t)) for T in (100, 200)}
+            N[g.t // 60] = {T: sum(1 for c in g.champs if c.team == T and c.alive(g.t) and math.dist(g.xy(c), PIT) <= R_NEAR) for T in (100, 200)}
             gold.append((g.t, sum(c.total_gold for c in g.champs if c.team == 100) - sum(c.total_gold for c in g.champs if c.team == 200)))
     if not gold:
         return []
@@ -120,14 +130,14 @@ def sim_game(seed):
     for T in (100, 200):
         gd = (lambda s: lambda t: float(np.interp(t, gt, gv)) * s)(1 if T == 100 else -1)
         win = (g.ended == T) if g.ended is not None else None
-        r, mins = rows_for(T, P[T], P[300 - T], alive, kills, deaths, gd, jg[T].pid, win)
+        r, mins = rows_for(T, P[T], P[300 - T], alive, kills, deaths, gd, jg[T].pid, win, D, N)
         out.append({"attempts": r, "mins": mins, "agent": _P is not None and T == at})
     return out
 
 
-def sim_all(policy, games):
+def sim_all(policy, games, seed0=0):
     with Pool(initializer=_init, initargs=(policy,)) as pool:
-        return [x for r in pool.map(sim_game, range(games)) for x in r]
+        return [x for r in pool.map(sim_game, range(seed0, seed0 + games)) for x in r]
 
 
 def table(rows, label):
@@ -165,10 +175,23 @@ def diff_table(real, agent):
     return L + [""]
 
 
+def strata(real, agent, rule):
+    """뒤질 때·비슷할 때 시도를 그 분의 적 사망 수(0 / 1 / 2명 이상)로 나눠 성공률 비교: 같은 상황에서도 AI가 더 잘 되면 시뮬이 덜 막는 것."""
+    L = ["### 같은 상황끼리: 그 분 적 사망 수별 시도 결과(가져감 / 뺏김)", "",
+         "| 골드 상태 | 적 사망 | 실제 시도 | 실제 가져감 | 실제 뺏김 | AI 시도 | AI 가져감 | AI 뺏김 | 규칙 봇 시도 | 규칙 봇 가져감 |", "|---|---|---|---|---|---|---|---|---|---|"]
+    pc = lambda A, k: f"{wilson(sum(a[k] for a in A), len(A))[0] * 100:.0f}% ({wilson(sum(a[k] for a in A), len(A))[1] * 100:.0f}~{wilson(sum(a[k] for a in A), len(A))[2] * 100:.0f})" if A else "-"
+    for st in ("even", "behind"):
+        for lab, f in (("0명", lambda d: d == 0), ("1명", lambda d: d == 1), ("2명+", lambda d: d is not None and d >= 2)):
+            sel = lambda rows: [a for r in rows for a in r["attempts"] if a["state"] == st and f(a.get("foe_dead"))]
+            R, A, B = sel(real), sel(agent), sel(rule)
+            L.append(f"| {STATE_KO[st]} | {lab} | {len(R)} | {pc(R, 'took')} | {pc(R, 'lost')} | {len(A)} | {pc(A, 'took')} | {pc(A, 'lost')} | {len(B)} | {pc(B, 'took')} |")
+    return L + [""]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--games", type=int, default=1000)
-    ap.add_argument("--policy", default=os.path.join(ROOT, "models", "stage24_late", "policy_latest.npz"))
+    ap.add_argument("--policy", default=os.path.join(ROOT, "models", "stage25_late", "policy_latest.npz"))
     ap.add_argument("--out", default=os.path.join(ROOT, "reports", "baron_minute.md"))
     a = ap.parse_args()
     os.environ["SIM_HORIZON"] = "2100"
@@ -176,6 +199,7 @@ def main():
     real = real1 + real2
     rule = sim_all(None, a.games)
     pol = sim_all(a.policy, a.games)
+    pol += sim_all(a.policy, a.games, seed0=a.games)   # 학습 정글러 쪽 표본을 두 배로
     L = ["# 바론 시도 근사(분 프레임): 실제 6,000판 vs 시뮬", "", __doc__.split("\n\n", 2)[2].strip(), "", "괄호는 95% 구간. 시뮬 승률은 35분 전에 끝난 경기만.", ""]
     L += table(real1, "실제 1단계 1,000판(26.20, 양 팀)")
     L += table(real2, "실제 추가 5,000판(챌린저·GM 시드, 26.21~26.23)")
@@ -184,6 +208,7 @@ def main():
     L += table([r for r in pol if r["agent"]], f"시뮬 학습 정글러 쪽({os.path.relpath(a.policy, ROOT)})")
     L += table([r for r in pol if not r["agent"]], "시뮬 그 상대 규칙 봇 쪽")
     L += diff_table(real, [r for r in pol if r["agent"]])
+    L += strata(real, [r for r in pol if r["agent"]], rule)
     open(a.out, "w", encoding="utf-8").write("\n".join(L) + "\n")
     print("\n".join(L))
 

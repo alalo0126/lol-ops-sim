@@ -373,6 +373,12 @@ class JunglerBot:
                         and g.rng.random() < (pl["respond_prob"] if big else pr["respond_prob"][late]):
                     a.task = {"kind": "helping", "until": g.t + dur + pr["respond_hold_s"]}
                     g.move_to(a, ob["node"])
+            if big:   # 진단용 기록(sim/baron_minute.py 등): 시작 때 모인 인원·막으러 온 인원
+                g.events.append({"t": g.t, "type": "big_start", "name": task["name"], "team": c.team, "pid": c.pid, "dur": dur,
+                                 "helpers": len(helpers), "seen": bool(seen_by_enemy),
+                                 "resp": sum(1 for a in g.champs if a.team != c.team and a.task and a.task.get("kind") in ("helping", "defend")
+                                             and a.task.get("until", 0) >= g.t + dur),
+                                 "foes_alive": sum(1 for a in g.champs if a.team != c.team and a.alive(g.t))})
             task.update(started=True, helpers=helpers)
             c.busy_until = g.t + dur
         elif kind == "gank":
