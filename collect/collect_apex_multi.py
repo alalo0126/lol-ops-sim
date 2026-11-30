@@ -1,7 +1,7 @@
 """챌린저·그랜드마스터 솔로랭크 경기를 여러 패치(기본 26.20~26.23)에 걸쳐 모은다 (후반 바론 표본 늘리기).
 
   python collect/collect_apex_multi.py --target 5000
-  python collect/collect_apex_multi.py --compact-only      # 받아 둔 경기를 data/apex_multi_full.json.gz로 요약만
+  python collect/collect_apex_multi.py --compact-only      # 받아 둔 경기를 data/apex_multi_full.jsonl.gz로 요약만
 
 - 26.20~26.23은 일반 협곡 시스템(바론·장로·영혼·용) 변경 없음(knowledge/patch_timeline.md, 26.23 노트).
 - 마스터는 넣지 않음(kk 2026-11-30: 에메랄드~마스터를 오가는 선수가 많음).
@@ -32,7 +32,7 @@ OUT = os.path.join(DATA, "apex_multi")
 RAW = os.path.join(OUT, "raw")
 STATE = os.path.join(OUT, "state.json")
 LOG = os.path.join(OUT, "collect_log.txt")
-COMPACT = os.path.join(DATA, "apex_multi_full.json.gz")
+COMPACT = os.path.join(DATA, "apex_multi_full.jsonl.gz")
 
 
 class Tee:
@@ -131,24 +131,26 @@ def collect_player(api, puuid, tier, lo, hi, state, have, target, per_player, st
 
 
 def compact_all():
+    """한 판씩 요약해 바로 쓴다(5,000판을 메모리에 모으면 PC에서 멈췄음, 2026-11-30)."""
     from tools.stage6_compact import compact
     names = sorted(n for n in os.listdir(RAW) if n.endswith(".json.gz"))
-    out = []
-    for i, n in enumerate(names, 1):
-        try:
-            with gzip.open(os.path.join(RAW, n), "rt", encoding="utf-8") as f:
-                d = json.load(f)
-            c = compact(d, full=True)
-            c["match"] = n[:-8]
-            c["seed_tier"] = d.get("seed", {}).get("tier")
-            out.append(c)
-        except Exception as e:  # 깨진 파일 하나로 전체를 멈추지 않는다
-            print(f"  요약 실패 {n}: {e!r}")
-        if i % 500 == 0:
-            print(f"  요약 {i}/{len(names)}")
-    with gzip.open(COMPACT, "wt", encoding="utf-8") as f:
-        json.dump(out, f)
-    print(f"요약 {len(out)}판 → {COMPACT} ({os.path.getsize(COMPACT) / 1e6:.0f}MB)")
+    tmp, ok = COMPACT + ".part", 0
+    with gzip.open(tmp, "wt", encoding="utf-8") as out:
+        for i, n in enumerate(names, 1):
+            try:
+                with gzip.open(os.path.join(RAW, n), "rt", encoding="utf-8") as f:
+                    d = json.load(f)
+                c = compact(d, full=True)
+                c["match"] = n[:-8]
+                c["seed_tier"] = d.get("seed", {}).get("tier")
+                out.write(json.dumps(c) + "\n")
+                ok += 1
+            except Exception as e:  # 깨진 파일 하나로 전체를 멈추지 않는다
+                print(f"  요약 실패 {n}: {e!r}")
+            if i % 500 == 0:
+                print(f"  요약 {i}/{len(names)}")
+    os.replace(tmp, COMPACT)
+    print(f"요약 {ok}판 → {COMPACT} ({os.path.getsize(COMPACT) / 1e6:.0f}MB)")
 
 
 def main():
